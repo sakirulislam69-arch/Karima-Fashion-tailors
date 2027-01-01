@@ -1,18 +1,22 @@
-```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#064e3b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="কারিমা ফ্যাশন ERP" />
-  <title>কারিমা ফ্যাশন টেইলার্স অ্যান্ড ফেব্রিক্স — ERP</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>কারিমা ফ্যাশন টেইলার্স — ERP</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -45,35 +49,8 @@
     let deferredPwaPrompt = null;
     let isAppInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-    (function initPwaManifestAndSw() {
+    (function initPwaSw() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#064e3b"/><circle cx="256" cy="256" r="196" fill="none" stroke="#fbbf24" stroke-width="18"/><path d="M176 176 L256 112 L336 176 L336 368 L176 368 Z" fill="none" stroke="#fde68a" stroke-width="16" stroke-linejoin="round"/><path d="M256 112 L256 272" stroke="#fbbf24" stroke-width="16" stroke-linecap="round"/><circle cx="256" cy="192" r="12" fill="#fbbf24"/><circle cx="256" cy="232" r="12" fill="#fbbf24"/></svg>`;
-        const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
-        const appleLink = document.createElement('link');
-        appleLink.rel = 'apple-touch-icon';
-        appleLink.href = iconUrl;
-        document.head.appendChild(appleLink);
-
-        const manifestObj = {
-          name: 'কারিমা ফ্যাশন টেইলার্স অ্যান্ড ফেব্রিক্স ERP',
-          short_name: 'কারিমা ফ্যাশন ERP',
-          start_url: './karima_fashion_tailors.html',
-          scope: './',
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#064e3b',
-          theme_color: '#064e3b',
-          icons: [
-            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(manifestLink);
-
         if ('serviceWorker' in navigator) {
           const swCode = `
             self.addEventListener('install', (e) => self.skipWaiting());
@@ -152,7 +129,7 @@
     // ==========================================
     // 1. CONSTANTS, DEFAULT DATA & STATE
     // ==========================================
-    const STORAGE_KEY = 'KARIMA_ERP_STATE_V1';
+    const STORAGE_KEY = 'KARIMA_ERP_STATE_V6';
     const REMEMBERED_AUTH_KEY = 'KARIMA_ERP_REMEMBERED_AUTH_V1';
     const DEFAULT_MEMO_NOTICE = '১. অর্ডার ও ডেলিভারির সময় মাপ ও ডিজাইন ভালোভাবে যাচাই করে নেবেন।\n২. অর্ডার কনফার্মের জন্য নির্ধারিত অগ্রিম প্রদান করতে হবে।\n৩. অর্ডার গ্রহণের পর অগ্রিম টাকা ফেরতযোগ্য নয়।\n৪. নির্ধারিত ডেলিভারির তারিখে পোশাক সংগ্রহ করার অনুরোধ রইল।\n৫. কাস্টমাইজড অর্ডারে বিশেষ শর্ত প্রযোজ্য ও অনাকাঙ্ক্ষিত কারণে সময় পরিবর্তন হতে পারে।';
 
@@ -173,7 +150,8 @@
     };
 
     const DEFAULT_MEMO_SETTINGS = {
-      orderStartSerial: 1001,
+      orderStartSerial: 5656,
+      defaultDeliveryDays: 7,
       showLogo: true,
       showHeaderBanner: true,
       hidePrintHeader: false,
@@ -198,15 +176,7 @@
       FINISHING: { newOrder: true, viewOrders: true, cuttingDone: false, sewingDone: false, completeDone: true, delivery: true, customers: false, expenses: false }
     };
 
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDtQwkfhHGPddS_SksMt18M7SQBUTXi5yk",
-      authDomain: "karima-fashion-tailors.firebaseapp.com",
-      projectId: "karima-fashion-tailors",
-      storageBucket: "karima-fashion-tailors.firebasestorage.app",
-      messagingSenderId: "263065111033",
-      appId: "1:263065111033:web:718e33e521c0bddd7ed528",
-      measurementId: "G-VLR4FY0VTK"
-    };
+    const FIREBASE_CONFIG = null; // নতুন দোকানের নিজস্ব Firebase config এখানে বসাতে হবে
 
     const PANJABI_FIELDS = ['লম্বা', 'বডি', 'কোমর', 'তিরা', 'হাতার লম্বা', 'হাতার মোহরা', 'গলা', 'বেল্ট চওড়া', 'ঘের', 'লুজ', 'প্লেট ফাড়া', 'পকেট ফাড়া'];
     const PAJAMA_FIELDS = ['লম্বা', 'হিপ', 'কোমর', 'থাই', 'হাঁটু', 'মুহুরী'];
@@ -258,6 +228,13 @@
       return { custExtra, karExtra: 0 };
     }
 
+    function getDefaultDeliveryDateIso(baseDateIso = '') {
+      const days = Math.max(0, Number(state?.memoSettings?.defaultDeliveryDays ?? DEFAULT_MEMO_SETTINGS.defaultDeliveryDays ?? 7));
+      const base = baseDateIso ? new Date(baseDateIso) : new Date();
+      if (isNaN(base.getTime())) return new Date(Date.now() + days * 86400000).toISOString().split('T')[0];
+      return new Date(base.getTime() + days * 86400000).toISOString().split('T')[0];
+    }
+
     let cloudDb = null, cloudSyncStatus = 'OFFLINE', isApplyingCloudUpdate = false, adminPinUnlocked = false;
     let activePosTab = 'TAILOR', posSearchTerm = '', posHistoryExpandedOrderId = null, cartItems = [], editingOrderId = null;
     let posFormNonce = Date.now();
@@ -266,7 +243,7 @@
     let activeReportCategory = 'HUB', activeReportSubTab = 'TAILOR', reportDropdownOpen = false, reportQuickPreset = 'MONTH';
     let reportFromDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0], reportToDate = new Date().toISOString().split('T')[0];
     let reportDeductExpFromRetail = true, prodDrillFilter = 'ALL', karigorSubTab = 'SUMMARY', workLogSearch = '', workLogStageFilter = 'ALL', workLogWorkerFilter = 'ALL';
-    let activeSettingsSubTab = 'ADMIN', invSearchTerm = '';
+    let activeSettingsSubTab = 'HUB', invSearchTerm = '';
     let activeEdgTab = 'BASIC';
     let dueReportSearch = '';
     let partnerCustomMode = false;
@@ -295,53 +272,53 @@
     ];
 
     const DEFAULT_INVENTORY = [
-      { id: 'FAB-01', category: 'Fabrics', name: 'মাইক্রো আদারস (1)', unit: 'গজ', stock: 50, costPrice: 180, sellPrice: 250 },
-      { id: 'FAB-02', category: 'Fabrics', name: 'মাইক্রো,সাদা (2)', unit: 'গজ', stock: 50, costPrice: 180, sellPrice: 250 },
-      { id: 'FAB-04', category: 'Fabrics', name: 'প্রেসিডেন্ট টরে (4)', unit: 'গজ', stock: 50, costPrice: 220, sellPrice: 300 },
-      { id: 'FAB-05', category: 'Fabrics', name: 'এল এক্স টরে (5)', unit: 'গজ', stock: 50, costPrice: 200, sellPrice: 280 },
-      { id: 'FAB-06', category: 'Fabrics', name: 'জাপানি টরে (6)', unit: 'গজ', stock: 50, costPrice: 260, sellPrice: 350 },
-      { id: 'FAB-07', category: 'Fabrics', name: 'পাকিস্তানি লোন (7)', unit: 'গজ', stock: 50, costPrice: 300, sellPrice: 400 },
-      { id: 'FAB-08', category: 'Fabrics', name: 'পাকিস্তানি গ্রেজ (8)', unit: 'গজ', stock: 50, costPrice: 280, sellPrice: 380 },
-      { id: 'FAB-09', category: 'Fabrics', name: 'পাকিস্তানি খাদি (9)', unit: 'গজ', stock: 50, costPrice: 280, sellPrice: 380 },
-      { id: 'FAB-10', category: 'Fabrics', name: 'কাশ্মেরি সুতি (10)', unit: 'গজ', stock: 50, costPrice: 320, sellPrice: 420 },
-      { id: 'FAB-11', category: 'Fabrics', name: 'ইন্ডিয়ান সুতি (11)', unit: 'গজ', stock: 50, costPrice: 250, sellPrice: 340 },
-      { id: 'FAB-12', category: 'Fabrics', name: 'এমব্রয়ডারি সুতি (12)', unit: 'গজ', stock: 50, costPrice: 350, sellPrice: 460 },
-      { id: 'FAB-13', category: 'Fabrics', name: 'আদি সুতি (13)', unit: 'গজ', stock: 50, costPrice: 200, sellPrice: 280 },
-      { id: 'FAB-15', category: 'Fabrics', name: 'ইন্ডিয়ান ধুতি (15)', unit: 'গজ', stock: 50, costPrice: 220, sellPrice: 300 },
-      { id: 'FAB-16', category: 'Fabrics', name: 'উলেন ইন্ডিয়ান (16)', unit: 'গজ', stock: 50, costPrice: 340, sellPrice: 450 },
-      { id: 'FAB-18', category: 'Fabrics', name: 'টুডে পাজামার কাপড় (18)', unit: 'গজ', stock: 50, costPrice: 140, sellPrice: 200 },
-      { id: 'FAB-19', category: 'Fabrics', name: 'সুতি পাজামার কাপড় (19)', unit: 'গজ', stock: 50, costPrice: 130, sellPrice: 180 },
-      { id: 'FAB-20', category: 'Fabrics', name: 'ইন্ডিয়ান সিল্ক (20)', unit: 'গজ', stock: 50, costPrice: 300, sellPrice: 400 },
-      { id: 'FAB-49', category: 'Fabrics', name: 'পাকিস্তানি গাজী (49)', unit: 'গজ', stock: 50, costPrice: 300, sellPrice: 400 },
-      { id: 'FAB-50', category: 'Fabrics', name: 'পাকিজা সুতি (50)', unit: 'গজ', stock: 50, costPrice: 240, sellPrice: 320 },
-      { id: 'FAB-51', category: 'Fabrics', name: 'ইন্ডিয়ান প্রিন্ট সুতি (51)', unit: 'গজ', stock: 50, costPrice: 260, sellPrice: 350 },
-      { id: 'FAB-52', category: 'Fabrics', name: 'ইন্ডিয়ান মাঙ্গালাম প্রিন্ট (52)', unit: 'গজ', stock: 50, costPrice: 280, sellPrice: 380 },
-      { id: 'FAB-63', category: 'Fabrics', name: 'লেইজি (63)', unit: 'গজ', stock: 50, costPrice: 190, sellPrice: 260 },
-      { id: 'FAB-64', category: 'Fabrics', name: 'পাকিস্তানি লাইনিং (64)', unit: 'গজ', stock: 50, costPrice: 220, sellPrice: 300 },
-      { id: 'FAB-65', category: 'Fabrics', name: 'পাকিস্তানি লাইনিং (65)', unit: 'গজ', stock: 50, costPrice: 220, sellPrice: 300 },
-      { id: 'FAB-66', category: 'Fabrics', name: 'পাকিস্তানি বুম টরে (66)', unit: 'গজ', stock: 50, costPrice: 260, sellPrice: 350 },
-      { id: 'FAB-70', category: 'Fabrics', name: 'সৌদিয়ান ফেব্রিক্স (70)', unit: 'গজ', stock: 50, costPrice: 350, sellPrice: 460 },
-      { id: 'FAB-71', category: 'Fabrics', name: 'গিজা ফেব্রিক্স (71)', unit: 'গজ', stock: 50, costPrice: 380, sellPrice: 500 },
-      { id: 'FAB-72', category: 'Fabrics', name: 'চায়না গিজা (72)', unit: 'গজ', stock: 50, costPrice: 320, sellPrice: 420 },
-      { id: 'FAB-75', category: 'Fabrics', name: 'প্রেসিডেন্ট টরে চায়না (75)', unit: 'গজ', stock: 50, costPrice: 240, sellPrice: 320 },
-      { id: 'FAB-76', category: 'Fabrics', name: 'পাকিস্তানি গ্রেজ টরে (76)', unit: 'গজ', stock: 50, costPrice: 280, sellPrice: 380 },
-      { id: 'PRD-48', category: 'Product', name: 'স্নাপ বাটন (৪৮)', unit: 'পিস', stock: 100, costPrice: 20, sellPrice: 40 },
-      { id: 'PRD-21', category: 'Product', name: 'পাচ কল্লি নরমাল টুপি (21)', unit: 'পিস', stock: 50, costPrice: 60, sellPrice: 100 },
-      { id: 'PRD-22', category: 'Product', name: 'পাচ কল্লি বসুন্ধরা (22)', unit: 'পিস', stock: 50, costPrice: 80, sellPrice: 120 },
-      { id: 'PRD-30', category: 'Product', name: 'আতর আলিফ (30)', unit: 'পিস', stock: 50, costPrice: 100, sellPrice: 150 },
-      { id: 'PRD-31', category: 'Product', name: 'আতর আল- ফারহান (31)', unit: 'পিস', stock: 50, costPrice: 120, sellPrice: 180 },
-      { id: 'PRD-33', category: 'Product', name: 'কলার ক্লিপ (33)', unit: 'পিস', stock: 100, costPrice: 15, sellPrice: 30 },
-      { id: 'PRD-38', category: 'Product', name: 'সবুজ পাগড়ি সিংগেল (38)', unit: 'পিস', stock: 30, costPrice: 200, sellPrice: 300 },
-      { id: 'PRD-39', category: 'Product', name: 'সবুজ পাগড়ি মুজাহিদ হাত পাখা মার্কা (39)', unit: 'পিস', stock: 30, costPrice: 220, sellPrice: 320 },
-      { id: 'PRD-40', category: 'Product', name: 'সাদা পাগড়ি সিংগেল (40)', unit: 'পিস', stock: 30, costPrice: 200, sellPrice: 300 },
-      { id: 'PRD-42', category: 'Product', name: 'হাত মোজা (42)', unit: 'জোড়া', stock: 50, costPrice: 50, sellPrice: 80 },
-      { id: 'PRD-43', category: 'Product', name: 'পা মোজা (43)', unit: 'জোড়া', stock: 50, costPrice: 50, sellPrice: 80 },
-      { id: 'PRD-46', category: 'Product', name: 'পকেট ক্লিপ (46)', unit: 'পিস', stock: 100, costPrice: 20, sellPrice: 40 },
-      { id: 'PRD-47', category: 'Product', name: 'নেকাপ হুডি (47)', unit: 'পিস', stock: 30, costPrice: 150, sellPrice: 220 },
-      { id: 'PRD-74', category: 'Product', name: 'আসসুন্নাহ পাচ কল্লি টুপি (74)', unit: 'পিস', stock: 50, costPrice: 90, sellPrice: 150 },
-      { id: 'PRD-77', category: 'Product', name: 'সবুজ পাগড়ি মুজাহিদ মিনার মার্কা (77)', unit: 'পিস', stock: 30, costPrice: 230, sellPrice: 350 },
-      { id: 'PRD-78', category: 'Product', name: 'আতর আলিফ পাতা (78)', unit: 'পিস', stock: 50, costPrice: 110, sellPrice: 160 },
-      { id: 'PRD-80', category: 'Product', name: 'আতর আল-রেহাব (80)', unit: 'পিস', stock: 50, costPrice: 140, sellPrice: 200 }
+      { id: 'FAB-01', category: 'Fabrics', name: 'মাইক্রো আদারস (1)', unit: 'গজ', stock: 0, costPrice: 180, sellPrice: 250 },
+      { id: 'FAB-02', category: 'Fabrics', name: 'মাইক্রো,সাদা (2)', unit: 'গজ', stock: 0, costPrice: 180, sellPrice: 250 },
+      { id: 'FAB-04', category: 'Fabrics', name: 'প্রেসিডেন্ট টরে (4)', unit: 'গজ', stock: 0, costPrice: 220, sellPrice: 300 },
+      { id: 'FAB-05', category: 'Fabrics', name: 'এল এক্স টরে (5)', unit: 'গজ', stock: 0, costPrice: 200, sellPrice: 280 },
+      { id: 'FAB-06', category: 'Fabrics', name: 'জাপানি টরে (6)', unit: 'গজ', stock: 0, costPrice: 260, sellPrice: 350 },
+      { id: 'FAB-07', category: 'Fabrics', name: 'পাকিস্তানি লোন (7)', unit: 'গজ', stock: 0, costPrice: 300, sellPrice: 400 },
+      { id: 'FAB-08', category: 'Fabrics', name: 'পাকিস্তানি গ্রেজ (8)', unit: 'গজ', stock: 0, costPrice: 280, sellPrice: 380 },
+      { id: 'FAB-09', category: 'Fabrics', name: 'পাকিস্তানি খাদি (9)', unit: 'গজ', stock: 0, costPrice: 280, sellPrice: 380 },
+      { id: 'FAB-10', category: 'Fabrics', name: 'কাশ্মেরি সুতি (10)', unit: 'গজ', stock: 0, costPrice: 320, sellPrice: 420 },
+      { id: 'FAB-11', category: 'Fabrics', name: 'ইন্ডিয়ান সুতি (11)', unit: 'গজ', stock: 0, costPrice: 250, sellPrice: 340 },
+      { id: 'FAB-12', category: 'Fabrics', name: 'এমব্রয়ডারি সুতি (12)', unit: 'গজ', stock: 0, costPrice: 350, sellPrice: 460 },
+      { id: 'FAB-13', category: 'Fabrics', name: 'আদি সুতি (13)', unit: 'গজ', stock: 0, costPrice: 200, sellPrice: 280 },
+      { id: 'FAB-15', category: 'Fabrics', name: 'ইন্ডিয়ান ধুতি (15)', unit: 'গজ', stock: 0, costPrice: 220, sellPrice: 300 },
+      { id: 'FAB-16', category: 'Fabrics', name: 'উলেন ইন্ডিয়ান (16)', unit: 'গজ', stock: 0, costPrice: 340, sellPrice: 450 },
+      { id: 'FAB-18', category: 'Fabrics', name: 'টুডে পাজামার কাপড় (18)', unit: 'গজ', stock: 0, costPrice: 140, sellPrice: 200 },
+      { id: 'FAB-19', category: 'Fabrics', name: 'সুতি পাজামার কাপড় (19)', unit: 'গজ', stock: 0, costPrice: 130, sellPrice: 180 },
+      { id: 'FAB-20', category: 'Fabrics', name: 'ইন্ডিয়ান সিল্ক (20)', unit: 'গজ', stock: 0, costPrice: 300, sellPrice: 400 },
+      { id: 'FAB-49', category: 'Fabrics', name: 'পাকিস্তানি গাজী (49)', unit: 'গজ', stock: 0, costPrice: 300, sellPrice: 400 },
+      { id: 'FAB-50', category: 'Fabrics', name: 'পাকিজা সুতি (50)', unit: 'গজ', stock: 0, costPrice: 240, sellPrice: 320 },
+      { id: 'FAB-51', category: 'Fabrics', name: 'ইন্ডিয়ান প্রিন্ট সুতি (51)', unit: 'গজ', stock: 0, costPrice: 260, sellPrice: 350 },
+      { id: 'FAB-52', category: 'Fabrics', name: 'ইন্ডিয়ান মাঙ্গালাম প্রিন্ট (52)', unit: 'গজ', stock: 0, costPrice: 280, sellPrice: 380 },
+      { id: 'FAB-63', category: 'Fabrics', name: 'লেইজি (63)', unit: 'গজ', stock: 0, costPrice: 190, sellPrice: 260 },
+      { id: 'FAB-64', category: 'Fabrics', name: 'পাকিস্তানি লাইনিং (64)', unit: 'গজ', stock: 0, costPrice: 220, sellPrice: 300 },
+      { id: 'FAB-65', category: 'Fabrics', name: 'পাকিস্তানি লাইনিং (65)', unit: 'গজ', stock: 0, costPrice: 220, sellPrice: 300 },
+      { id: 'FAB-66', category: 'Fabrics', name: 'পাকিস্তানি বুম টরে (66)', unit: 'গজ', stock: 0, costPrice: 260, sellPrice: 350 },
+      { id: 'FAB-70', category: 'Fabrics', name: 'সৌদিয়ান ফেব্রিক্স (70)', unit: 'গজ', stock: 0, costPrice: 350, sellPrice: 460 },
+      { id: 'FAB-71', category: 'Fabrics', name: 'গিজা ফেব্রিক্স (71)', unit: 'গজ', stock: 0, costPrice: 380, sellPrice: 500 },
+      { id: 'FAB-72', category: 'Fabrics', name: 'চায়না গিজা (72)', unit: 'গজ', stock: 0, costPrice: 320, sellPrice: 420 },
+      { id: 'FAB-75', category: 'Fabrics', name: 'প্রেসিডেন্ট টরে চায়না (75)', unit: 'গজ', stock: 0, costPrice: 240, sellPrice: 320 },
+      { id: 'FAB-76', category: 'Fabrics', name: 'পাকিস্তানি গ্রেজ টরে (76)', unit: 'গজ', stock: 0, costPrice: 280, sellPrice: 380 },
+      { id: 'PRD-48', category: 'Product', name: 'স্নাপ বাটন (৪৮)', unit: 'পিস', stock: 0, costPrice: 20, sellPrice: 40 },
+      { id: 'PRD-21', category: 'Product', name: 'পাচ কল্লি নরমাল টুপি (21)', unit: 'পিস', stock: 0, costPrice: 60, sellPrice: 100 },
+      { id: 'PRD-22', category: 'Product', name: 'পাচ কল্লি বসুন্ধরা (22)', unit: 'পিস', stock: 0, costPrice: 80, sellPrice: 120 },
+      { id: 'PRD-30', category: 'Product', name: 'আতর আলিফ (30)', unit: 'পিস', stock: 0, costPrice: 100, sellPrice: 150 },
+      { id: 'PRD-31', category: 'Product', name: 'আতর আল- ফারহান (31)', unit: 'পিস', stock: 0, costPrice: 120, sellPrice: 180 },
+      { id: 'PRD-33', category: 'Product', name: 'কলার ক্লিপ (33)', unit: 'পিস', stock: 0, costPrice: 15, sellPrice: 30 },
+      { id: 'PRD-38', category: 'Product', name: 'সবুজ পাগড়ি সিংগেল (38)', unit: 'পিস', stock: 0, costPrice: 200, sellPrice: 300 },
+      { id: 'PRD-39', category: 'Product', name: 'সবুজ পাগড়ি মুজাহিদ হাত পাখা মার্কা (39)', unit: 'পিস', stock: 0, costPrice: 220, sellPrice: 320 },
+      { id: 'PRD-40', category: 'Product', name: 'সাদা পাগড়ি সিংগেল (40)', unit: 'পিস', stock: 0, costPrice: 200, sellPrice: 300 },
+      { id: 'PRD-42', category: 'Product', name: 'হাত মোজা (42)', unit: 'জোড়া', stock: 0, costPrice: 50, sellPrice: 80 },
+      { id: 'PRD-43', category: 'Product', name: 'পা মোজা (43)', unit: 'জোড়া', stock: 0, costPrice: 50, sellPrice: 80 },
+      { id: 'PRD-46', category: 'Product', name: 'পকেট ক্লিপ (46)', unit: 'পিস', stock: 0, costPrice: 20, sellPrice: 40 },
+      { id: 'PRD-47', category: 'Product', name: 'নেকাপ হুডি (47)', unit: 'পিস', stock: 0, costPrice: 150, sellPrice: 220 },
+      { id: 'PRD-74', category: 'Product', name: 'আসসুন্নাহ পাচ কল্লি টুপি (74)', unit: 'পিস', stock: 0, costPrice: 90, sellPrice: 150 },
+      { id: 'PRD-77', category: 'Product', name: 'সবুজ পাগড়ি মুজাহিদ মিনার মার্কা (77)', unit: 'পিস', stock: 0, costPrice: 230, sellPrice: 350 },
+      { id: 'PRD-78', category: 'Product', name: 'আতর আলিফ পাতা (78)', unit: 'পিস', stock: 0, costPrice: 110, sellPrice: 160 },
+      { id: 'PRD-80', category: 'Product', name: 'আতর আল-রেহাব (80)', unit: 'পিস', stock: 0, costPrice: 140, sellPrice: 200 }
     ];
 
     function loadRememberedAuth() {
@@ -364,7 +341,7 @@
       const remembered = loadRememberedAuth();
       const fallback = {
         activeTab: 'dashboard', sidebarOpen: false, orderSearch: '', orderStatusFilter: 'ALL', unreadSignals: 0,
-        shop: { nameBn: 'কারিমা ফ্যাশন টেইলার্স অ্যান্ড ফেব্রিক্স', address: 'সদর রোড, বাকেরগঞ্জ, বরিশাল', phones: '01750149160', logoImage: '', memoBannerImage: '', masterName: 'মাস্টার অ্যাডমিন', memoNotice: DEFAULT_MEMO_NOTICE },
+        shop: { nameBn: 'কারিমা ফ্যাশন টেইলার্স', address: '', phones: '01750149160', logoImage: '', memoBannerImage: '', masterName: 'মোহাম্মদ শাকিরুল ইসলাম', memoNotice: DEFAULT_MEMO_NOTICE },
         memoSettings: JSON.parse(JSON.stringify(DEFAULT_MEMO_SETTINGS)),
         auth: { activeRole: remembered?.role || '', activeUserId: remembered?.userId || '', activeUserName: remembered?.userName || '', masterAdmins: [], managerAdmins: [], karigorAdmins: [], finishingAdmins: [] },
         rolePermissions: JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)),
@@ -374,21 +351,16 @@
         garments: JSON.parse(JSON.stringify(DEFAULT_GARMENTS)),
         inventory: JSON.parse(JSON.stringify(DEFAULT_INVENTORY)),
         orders: [],
-        deletedOrders: [],
+                deletedOrders: [],
         customers: [],
-        karigors: [
-          { id: 'KRG-1', name: 'কারিগর-১', workerType: 'সেলাই কারিগর', grade: 'SENIOR', ratePercent: 100, phone: '', pin: '', paid: 0 },
-          { id: 'KRG-2', name: 'ফিনিশিং ম্যান-১', workerType: 'কমপ্লিট ও ফিনিশিং', grade: 'SENIOR', ratePercent: 100, phone: '', pin: '', paid: 0 }
-        ],
+        karigors: [],
         workLogs: [], expenses: [],
         suppliers: [],
         purchases: [],
-        partners: [
-          { id: 'PRT-1', name: 'পার্টনার-১', phone: '01750149160', capital: 0, sharePercent: 100, withdrawn: 0 }
-        ]
+        partners: []
       };
       try {
-        const raw = safeGetItem(STORAGE_KEY);
+        const raw = safeGetItem(STORAGE_KEY) || safeGetItem('KARIMA_ERP_STATE_V5');
         if (!raw) return fallback;
         const saved = JSON.parse(raw);
         const sp = saved.rolePermissions || {};
@@ -460,7 +432,7 @@
 
     function initCloudFirestoreSync() {
       try {
-        if (typeof firebase === 'undefined') { cloudSyncStatus = 'OFFLINE'; return; }
+        if (!FIREBASE_CONFIG || typeof firebase === 'undefined') { cloudSyncStatus = 'OFFLINE'; return; }
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         cloudDb = firebase.firestore();
         cloudDb.collection('karima_erp_store').doc('main_state').onSnapshot((docSnap) => {
@@ -554,6 +526,23 @@
     function requireMasterGuard(actionLabel) { if (!isMasterAdmin()) { showToast(`⛔ শুধুমাত্র মাস্টার অ্যাডমিন ${actionLabel} করতে পারবেন!`, 'warn'); return false; } return true; }
     function escapeHtmlAttr(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function normalizeSearchText(val) { return toEnNum(String(val ?? '')).trim().toLowerCase(); }
+    function getOrderedMeasurementsEntries(item) {
+      const m = item?.measurements || {};
+      const grm = (state.garments || []).find((g) => g.id === item?.refId || g.name === item?.name);
+      const isPajama = /পাজামা|ছেলোয়ার|সেলোয়ার/.test(String(item?.name || ''));
+      const orderFields = (grm && Array.isArray(grm.fields) && grm.fields.length) ? grm.fields : (isPajama ? PAJAMA_FIELDS : PANJABI_FIELDS);
+      const result = [], seen = new Set();
+      orderFields.forEach((f) => {
+        if (Object.prototype.hasOwnProperty.call(m, f) && String(m[f] ?? '').trim() !== '') {
+          result.push([f, m[f]]);
+          seen.add(f);
+        }
+      });
+      Object.entries(m).forEach(([k, v]) => {
+        if (!seen.has(k) && String(v ?? '').trim() !== '') result.push([k, v]);
+      });
+      return result;
+    }
 
     function reconcileCustomerDues() {
       if (!Array.isArray(state.customers)) state.customers = [];
@@ -776,9 +765,10 @@
       cartItems = [];
       posHistoryExpandedOrderId = null;
       posFormNonce = Date.now();
+      const todayIso = new Date().toISOString().split('T')[0];
       state.orderForm = {
-        orderDate: new Date().toISOString().split('T')[0],
-        deliveryDate: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
+        orderDate: todayIso,
+        deliveryDate: getDefaultDeliveryDateIso(todayIso),
         customerPhone: '',
         customerName: '',
         customerAddress: '',
@@ -808,8 +798,9 @@
       const ord = state.orders.find((o) => o.id === orderId); if (!ord) return;
       editingOrderId = null;
       posFormNonce = Date.now();
+      const todayIso = new Date().toISOString().split('T')[0];
       cartItems = (ord.items || []).map((it, idx) => ({ ...JSON.parse(JSON.stringify(it)), uid: 'CART-' + Date.now() + '-' + idx, cuttingDone: false, sewingDoneBy: '', completeDoneBy: '' }));
-      state.orderForm = { orderDate: new Date().toISOString().split('T')[0], deliveryDate: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0], customerPhone: ord.customerPhone || '', customerName: ord.customerName || '', customerAddress: ord.customerAddress || '', discount: 0, paidAmount: 0, paymentMethod: 'Cash' };
+      state.orderForm = { orderDate: todayIso, deliveryDate: getDefaultDeliveryDateIso(todayIso), customerPhone: ord.customerPhone || '', customerName: ord.customerName || '', customerAddress: ord.customerAddress || '', discount: 0, paidAmount: 0, paymentMethod: 'Cash' };
       closeModal(); showToast('♻️ পুরনো অর্ডারের সব মাপ ও ডিজাইন কপি হয়েছে!', 'success'); navigateToTab('new-order');
     }
     function openPhonePinLoginModal(role, userId, userName, presetPhone = '', presetPin = '') {
@@ -840,30 +831,26 @@
 
     function getNavItems() {
       if (isWorkerRole()) {
-        const items = [{ id: 'cutting', icon: '✂️', label: isFinishingAdmin() ? 'ফিনিশিং ও কমপ্লিট তালিকা' : 'কাটিং ও সেলাই তালিকা' }];
+        const items = [{ id: 'cutting', icon: '✂️', label: isFinishingAdmin() ? 'ফিনিশিং তালিকা' : 'কাটিং তালিকা' }];
         if (hasPerm('newOrder')) items.push({ id: 'new-order', icon: '➕', label: 'নতুন অর্ডার' });
-        if (hasPerm('viewOrders')) items.push({ id: 'orders', icon: '📋', label: 'অর্ডার তালিকা' });
-        if (hasPerm('customers')) items.push({ id: 'customers', icon: '👥', label: 'কাস্টমার খাতা' });
-        items.push({ id: 'karigor', icon: '🪡', label: 'কাজের ও মজুরির হিসাব' });
-        if (hasPerm('expenses')) items.push({ id: 'expenses', icon: '💸', label: 'দৈনিক খরচ' });
-        items.push({ id: 'settings', icon: '⚙️', label: 'সেটিংস ও প্যানেল' });
+        if (hasPerm('viewOrders')) items.push({ id: 'orders', icon: '📋', label: 'অর্ডার' });
+        if (hasPerm('customers')) items.push({ id: 'customers', icon: '👥', label: 'কাস্টমার' });
+        items.push({ id: 'karigor', icon: '🪡', label: 'কারিগর' });
+        if (hasPerm('expenses')) items.push({ id: 'expenses', icon: '💸', label: 'খরচ' });
+        items.push({ id: 'settings', icon: '⚙️', label: 'সেটিংস' });
         return items;
       }
       const items = [{ id: 'dashboard', icon: '🏠', label: 'ড্যাশবোর্ড' }];
       if (hasPerm('newOrder')) items.push({ id: 'new-order', icon: '➕', label: 'নতুন অর্ডার' });
-      if (hasPerm('viewOrders')) items.push({ id: 'orders', icon: '📋', label: 'অর্ডার তালিকা' });
-      items.push({ id: 'cutting', icon: '✂️', label: 'কাটিং তালিকা' });
-      if (hasPerm('customers')) items.push({ id: 'customers', icon: '👥', label: 'কাস্টমার খাতা' });
-      items.push({ id: 'karigor', icon: '🪡', label: 'কারিগর হিসাব' });
-      if (hasPerm('expenses')) items.push({ id: 'expenses', icon: '💸', label: 'দৈনিক খরচ' });
+      if (hasPerm('viewOrders')) items.push({ id: 'orders', icon: '📋', label: 'অর্ডার' });
+      items.push({ id: 'cutting', icon: '✂️', label: 'কাটিং' });
+      if (hasPerm('customers')) items.push({ id: 'customers', icon: '👥', label: 'কাস্টমার' });
+      items.push({ id: 'karigor', icon: '🪡', label: 'কারিগর' });
+      if (hasPerm('expenses')) items.push({ id: 'expenses', icon: '💸', label: 'খরচ' });
       if (isMasterAdmin()) {
-        items.push(
-          { id: 'tailor-items', icon: '✂️', label: 'টেইলার্স আইটেম' }, { id: 'fabrics', icon: '🧵', label: 'গজ কাপড় (Fabrics)' },
-          { id: 'products', icon: '🧢', label: 'প্রোডাক্ট (Ready)' }, { id: 'stock-ledger', icon: '📦', label: 'সম্পূর্ণ স্টক হিসাব' },
-          { id: 'suppliers', icon: '🚚', label: 'ক্রয় ও সাপ্লায়ার' }, { id: 'reports', icon: '📊', label: 'সকল রিপোর্ট' },
-          { id: 'settings', icon: '⚙️', label: 'সেটিংস ও ব্যাকআপ' }
-        );
-      } else if (isManagerAdmin()) items.push({ id: 'settings', icon: '⚙️', label: 'সেটিংস ও প্যানেল' });
+        items.push({ id: 'reports', icon: '📊', label: 'রিপোর্ট' });
+      }
+      items.push({ id: 'settings', icon: '⚙️', label: 'সেটিংস' });
       return items;
     }
 
@@ -874,8 +861,13 @@
       const focusSnapshot = (activeEl && activeEl.id && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA'))
         ? { id: activeEl.id, start: activeEl.selectionStart, end: activeEl.selectionEnd }
         : null;
-      const navItems = getNavItems(), activeTabObj = navItems.find((n) => n.id === state.activeTab) || navItems[0];
-      if (activeTabObj && activeTabObj.id !== state.activeTab) state.activeTab = activeTabObj.id;
+      const navItems = getNavItems();
+      const settingsOwnedTabs = ['tailor-items', 'fabrics', 'products', 'suppliers', 'stock-ledger'];
+      const isSettingsOwned = settingsOwnedTabs.includes(state.activeTab);
+      const activeTabObj = isSettingsOwned
+        ? { id: state.activeTab, icon: '⚙️', label: state.activeTab === 'tailor-items' ? 'টেইলার্স আইটেম' : state.activeTab === 'fabrics' ? 'গজ কাপড়' : state.activeTab === 'products' ? 'প্রোডাক্ট' : state.activeTab === 'suppliers' ? 'ক্রয় ও সাপ্লায়ার' : 'স্টক হিসাব' }
+        : (navItems.find((n) => n.id === state.activeTab) || navItems[0]);
+      if (!isSettingsOwned && activeTabObj && activeTabObj.id !== state.activeTab) state.activeTab = activeTabObj.id;
       let mainContentHtml = '';
       switch (state.activeTab) {
         case 'dashboard': mainContentHtml = renderDashboard(); break;
@@ -896,20 +888,52 @@
       }
       const signalsCount = Number(state.unreadSignals || 0), isSettingsPage = state.activeTab === 'settings';
       const showHeaderNewOrder = hasPerm('newOrder') && (state.activeTab === 'dashboard' || state.activeTab === 'orders');
+      const settingsBackBar = isSettingsOwned ? `<div class="mb-3"><button type="button" onclick="navigateToTab('settings')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-extrabold text-emerald-900 shadow-2xs cursor-pointer">← সেটিংসে ফিরুন</button></div>` : '';
       root.innerHTML = `
-        <div class="min-h-screen flex flex-col lg:flex-row">
+        <div class="min-h-screen flex flex-col">
           ${state.sidebarOpen ? `<div onclick="state.sidebarOpen=false; renderApp();" class="fixed inset-0 bg-slate-950/50 z-30 lg:hidden"></div>` : ''}
-          <aside class="fixed lg:static inset-y-0 left-0 z-40 w-64 royal-gradient text-white flex flex-col transition-transform duration-200 ${state.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}">
-            <div class="p-4 border-b border-emerald-800 flex items-center gap-3"><div class="w-11 h-11 shrink-0">${getRoyalBrandLogoSvg('sb')}</div><div class="min-w-0"><div class="font-extrabold text-sm text-amber-300 truncate">${state.shop.nameBn}</div><div class="text-[11px] text-emerald-100 truncate">${state.shop.address}</div><div class="text-[10px] text-amber-200 font-bold truncate">মোবাইলঃ ${state.shop.phones}</div></div></div>
-            <nav class="flex-1 p-3 space-y-1 overflow-y-auto text-xs">${navItems.map((it) => `<button type="button" onclick="navigateToTab('${it.id}')" class="w-full px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 font-extrabold transition cursor-pointer ${state.activeTab === it.id ? 'bg-amber-400 text-slate-950 shadow' : 'text-emerald-100 hover:bg-white/10'}"><span class="text-base">${it.icon}</span><span>${it.label}</span></button>`).join('')}</nav>
-            <div class="p-3 border-t border-emerald-800 space-y-2 text-[11px] text-emerald-200">${!isAppInstalled ? `<button type="button" onclick="triggerPwaInstall()" class="w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold flex items-center justify-center gap-1.5 shadow cursor-pointer"><span>📲</span><span>অ্যাপ ইনস্টল করুন</span></button>` : ''}<div class="flex items-center justify-between"><span class="truncate font-bold">${state.auth.activeUserName || 'ইউজার'}</span><button type="button" onclick="logoutCurrentUser()" class="px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600 text-white font-bold cursor-pointer">লগআউট</button></div><div class="flex items-center justify-between"><span>${cloudSyncStatus === 'LIVE' ? '☁️ লাইভ সিঙ্ক চালু' : '📴 অফলাইন মোড'}</span><span class="font-bold text-amber-300">v6.7</span></div></div>
+          <aside class="fixed inset-y-0 left-0 z-40 w-64 royal-gradient text-white flex flex-col transition-transform duration-200 shadow-2xl lg:hidden ${state.sidebarOpen ? 'translate-x-0' : '-translate-x-full'}">
+            <div class="p-4 border-b border-emerald-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 shrink-0">${getRoyalBrandLogoSvg('sb')}</div>
+                <div class="min-w-0"><div class="font-extrabold text-sm text-amber-300 truncate">${state.shop.nameBn}</div><div class="text-[10px] text-emerald-100 truncate">${state.shop.address}</div></div>
+              </div>
+              <button type="button" onclick="state.sidebarOpen=false; renderApp();" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-extrabold cursor-pointer">✕</button>
+            </div>
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto text-xs">${navItems.map((it) => { const isAct = state.activeTab === it.id || (it.id === 'settings' && isSettingsOwned); return `<button type="button" onclick="${it.id === 'new-order' ? 'startFreshNewOrder()' : `navigateToTab('${it.id}')`}" class="w-full px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 font-extrabold transition cursor-pointer ${isAct ? 'bg-amber-400 text-slate-950 shadow' : 'text-emerald-100 hover:bg-white/10'}"><span class="text-base">${it.icon}</span><span>${it.label}</span></button>`; }).join('')}</nav>
+            <div class="p-3 border-t border-emerald-800 space-y-2 text-[11px] text-emerald-200">${!isAppInstalled ? `<button type="button" onclick="triggerPwaInstall()" class="w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold flex items-center justify-center gap-1.5 shadow cursor-pointer"><span>📲</span><span>অ্যাপ ইনস্টল করুন</span></button>` : ''}<div class="flex items-center justify-between"><span class="truncate font-bold">${state.auth.activeUserName || 'ইউজার'}</span><button type="button" onclick="logoutCurrentUser()" class="px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600 text-white font-bold cursor-pointer">লগআউট</button></div><div class="flex items-center justify-between"><span>${cloudSyncStatus === 'LIVE' ? '☁️ লাইভ সিঙ্ক চালু' : '📴 অফলাইন মোড'}</span><span class="font-bold text-amber-300">v6.8</span></div></div>
           </aside>
           <div class="flex-1 flex flex-col min-w-0">
-            <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shadow-2xs">
-              <div class="flex items-center gap-2.5 min-w-0"><button type="button" onclick="state.sidebarOpen=!state.sidebarOpen; renderApp();" class="lg:hidden w-10 h-10 rounded-xl bg-emerald-900 text-amber-300 flex items-center justify-center font-extrabold text-lg cursor-pointer">☰</button><div class="w-9 h-9 shrink-0 rounded-full overflow-hidden border border-amber-400">${getRoyalBrandLogoSvg('hdr-brand')}</div><h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${activeTabObj?.label || 'ড্যাশবোর্ড'}</h1><span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold ${cloudSyncStatus === 'LIVE' ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-700'}">${cloudSyncStatus === 'LIVE' ? '☁️ লাইভ' : '📴 অফলাইন'}</span></div>
-              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0"><button type="button" onclick="karigorSubTab='WORKLOG'; state.unreadSignals=0; persistState(); navigateToTab('karigor');" class="relative w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-base cursor-pointer" title="কাজের সংকেত">🔔${signalsCount > 0 ? `<span class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">${toBnNum(signalsCount)}</span>` : ''}</button>${isSettingsPage && isMasterAdmin() ? `<button type="button" onclick="activeSettingsSubTab='ADMIN'; openAddSmartAdminModal('MANAGER');" class="px-3 sm:px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">+ নতুন অ্যাডমিন</button>` : (showHeaderNewOrder ? `<button type="button" onclick="startFreshNewOrder()" class="px-3 sm:px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold cursor-pointer">+ নতুন অর্ডার</button>` : '')}</div>
+            <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shadow-sm">
+              <div class="flex items-center gap-2 min-w-0 shrink-0">
+                <button type="button" onclick="state.sidebarOpen=!state.sidebarOpen; renderApp();" class="lg:hidden w-9 h-9 rounded-xl bg-emerald-900 text-amber-300 flex items-center justify-center font-extrabold text-lg cursor-pointer shrink-0">☰</button>
+                <div class="w-9 h-9 shrink-0 rounded-full overflow-hidden border-2 border-amber-400">${getRoyalBrandLogoSvg('hdr-brand')}</div>
+                <h1 class="lg:hidden text-sm font-extrabold text-slate-900 truncate">${activeTabObj?.label || 'ড্যাশবোর্ড'}</h1>
+              </div>
+              <nav class="hidden lg:flex items-center justify-center gap-1.5 flex-wrap text-xs">
+                ${navItems.map((it) => {
+                  const isAct = state.activeTab === it.id || (it.id === 'settings' && isSettingsOwned);
+                  const navTheme = {
+                    'dashboard': 'bg-emerald-50 border-emerald-300 text-emerald-900 hover:bg-emerald-100',
+                    'new-order': 'bg-amber-50 border-amber-400 text-amber-950 hover:bg-amber-100',
+                    'orders': 'bg-blue-50 border-blue-300 text-blue-900 hover:bg-blue-100',
+                    'cutting': 'bg-orange-50 border-orange-300 text-orange-900 hover:bg-orange-100',
+                    'customers': 'bg-teal-50 border-teal-300 text-teal-900 hover:bg-teal-100',
+                    'karigor': 'bg-purple-50 border-purple-300 text-purple-900 hover:bg-purple-100',
+                    'expenses': 'bg-rose-50 border-rose-300 text-rose-900 hover:bg-rose-100',
+                    'reports': 'bg-indigo-50 border-indigo-300 text-indigo-900 hover:bg-indigo-100',
+                    'settings': 'bg-slate-100 border-slate-300 text-slate-800 hover:bg-slate-200'
+                  }[it.id] || 'bg-slate-50 border-slate-300 text-slate-800 hover:bg-slate-100';
+                  return `<button type="button" onclick="${it.id === 'new-order' ? 'startFreshNewOrder()' : `navigateToTab('${it.id}')`}" class="px-3 py-1.5 rounded-xl border font-extrabold flex items-center gap-1.5 shadow-2xs transition cursor-pointer ${isAct ? 'royal-gradient border-amber-400 text-amber-300 shadow-sm' : navTheme}"><span>${it.icon}</span><span>${it.label}</span></button>`;
+                }).join('')}
+              </nav>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="karigorSubTab='WORKLOG'; state.unreadSignals=0; persistState(); navigateToTab('karigor');" class="relative w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-base cursor-pointer" title="কাজের সংকেত">🔔${signalsCount > 0 ? `<span class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">${toBnNum(signalsCount)}</span>` : ''}</button>
+                ${isSettingsPage && isMasterAdmin() ? `<button type="button" onclick="activeSettingsSubTab='ADMIN'; openAddSmartAdminModal('MANAGER');" class="px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">+ অ্যাডমিন</button>` : (showHeaderNewOrder ? `<button type="button" onclick="startFreshNewOrder()" class="lg:hidden px-3 py-1.5 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold cursor-pointer">+ নতুন অর্ডার</button>` : '')}
+                <button type="button" onclick="logoutCurrentUser()" class="hidden lg:inline-flex px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer" title="লগআউট">🚪</button>
+              </div>
             </header>
-            <main class="flex-1 p-3 sm:p-5 max-w-7xl w-full mx-auto">${mainContentHtml}</main>
+            <main class="flex-1 p-2.5 sm:p-4 max-w-6xl w-full mx-auto">${settingsBackBar}${mainContentHtml}</main>
           </div>
         </div>
       `;
@@ -923,26 +947,105 @@
     }
 
     // ==========================================
-    // 4. CUTTING BOARD & DASHBOARD
+    // 4. CUTTING BOARD (1 ORDER = 1 CARD) & DASHBOARD
     // ==========================================
     function renderCuttingBoard() {
       const today = new Date(); today.setHours(0, 0, 0, 0);
-      const q = normalizeSearchText(cuttingSearch), flatItems = [];
+      const q = normalizeSearchText(cuttingSearch);
+      const orderGroups = [];
+      let pendingCount = 0, doneCount = 0, urgentCount = 0;
+
       (state.orders || []).forEach((ord) => {
         if (ord.status === 'Delivered') return;
-        const delivStr = String(ord.deliveryDate || '').slice(0, 10), delivDate = new Date(delivStr); delivDate.setHours(0, 0, 0, 0);
+        const tailorItems = (ord.items || []).filter((it) => it.type === 'tailor');
+        if (tailorItems.length === 0) return;
+
+        const delivStr = String(ord.deliveryDate || '').slice(0, 10);
+        const delivDate = new Date(delivStr); delivDate.setHours(0, 0, 0, 0);
         const daysLeft = Math.round((delivDate - today) / 86400000);
-        (ord.items || []).forEach((it) => { if (it.type !== 'tailor') return; const isCut = Boolean(it.cuttingDone || it.sewingDoneBy || it.completeDoneBy); flatItems.push({ ord, it, delivStr, daysLeft, isCut, isUrgent: !isCut && daysLeft <= 3 }); });
+
+        const pendingItems = tailorItems.filter((it) => !(it.cuttingDone || it.sewingDoneBy || it.completeDoneBy));
+        const allCutDone = pendingItems.length === 0;
+        const isUrgent = !allCutDone && daysLeft <= 3;
+
+        tailorItems.forEach((it) => {
+          const qty = Number(it.qty || 1);
+          const isCut = Boolean(it.cuttingDone || it.sewingDoneBy || it.completeDoneBy);
+          if (isCut) doneCount += qty;
+          else {
+            pendingCount += qty;
+            if (daysLeft <= 3) urgentCount += qty;
+          }
+        });
+
+        orderGroups.push({ ord, tailorItems, pendingItems, delivStr, daysLeft, allCutDone, isUrgent });
       });
-      const pendingCount = flatItems.filter((x) => !x.isCut).reduce((s, x) => s + Number(x.it.qty || 1), 0);
-      const doneCount = flatItems.filter((x) => x.isCut).reduce((s, x) => s + Number(x.it.qty || 1), 0);
-      const urgentCount = flatItems.filter((x) => x.isUrgent).reduce((s, x) => s + Number(x.it.qty || 1), 0);
-      const filtered = flatItems.filter((x) => (cuttingFilter !== 'PENDING' || !x.isCut) && (cuttingFilter !== 'URGENT' || x.isUrgent) && (cuttingFilter !== 'DONE' || x.isCut) && (!q || normalizeSearchText([x.ord.id, x.ord.customerName, x.ord.customerPhone, x.it.name].join(' ')).includes(q))).sort((a, b) => (a.isCut !== b.isCut ? (a.isCut ? 1 : -1) : a.delivStr.localeCompare(b.delivStr)));
+
+      const filtered = orderGroups.filter((g) => {
+        if (cuttingFilter === 'PENDING' && g.allCutDone) return false;
+        if (cuttingFilter === 'URGENT' && !g.isUrgent) return false;
+        if (cuttingFilter === 'DONE' && !g.allCutDone) return false;
+        if (q) {
+          const hay = normalizeSearchText([g.ord.id, g.ord.customerName, g.ord.customerPhone, ...g.tailorItems.map((it) => it.name)].join(' '));
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => (a.allCutDone !== b.allCutDone ? (a.allCutDone ? 1 : -1) : a.delivStr.localeCompare(b.delivStr)));
+
       return `
         <div class="space-y-4">
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-base font-extrabold text-slate-900">✂️ কাটিং তালিকা (ডেলিভারি ডেট অনুযায়ী অটো-সিরিয়াল)</h2><p class="text-xs text-slate-500">যে অর্ডারের ডেলিভারি ডেট সবার আগে, সেটি সবার উপরে দেখাবে</p></div><div class="flex flex-wrap gap-2 text-xs"><span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 border border-rose-300 font-extrabold">🔴 জরুরি বাকি: ${toBnNum(urgentCount)} পিস</span><span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 font-extrabold">✂️ মোট কাটিং বাকি: ${toBnNum(pendingCount)} পিস</span><span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold">✓ কাটিং সম্পন্ন: ${toBnNum(doneCount)} পিস</span></div></div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-base font-extrabold text-slate-900">✂️ কাটিং তালিকা (১টি অর্ডার = ১টি কার্ড, ডেলিভারি ডেট অনুযায়ী অটো-সিরিয়াল)</h2><p class="text-xs text-slate-500">যে অর্ডারের ডেলিভারি ডেট সবার আগে, সেটি সবার উপরে দেখাবে। একটা একটা বা সব একসাথে কাটিং ডান করা যাবে।</p></div><div class="flex flex-wrap gap-2 text-xs"><span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 border border-rose-300 font-extrabold">🔴 জরুরি বাকি: ${toBnNum(urgentCount)} পিস</span><span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 font-extrabold">✂️ মোট কাটিং বাকি: ${toBnNum(pendingCount)} পিস</span><span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold">✓ কাটিং সম্পন্ন: ${toBnNum(doneCount)} পিস</span></div></div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs"><div class="flex flex-wrap gap-1.5"><button type="button" onclick="cuttingFilter='PENDING'; renderApp();" class="px-3.5 py-2 rounded-xl font-extrabold cursor-pointer ${cuttingFilter === 'PENDING' ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-700'}">✂️ কাটিং বাকি (${toBnNum(pendingCount)})</button><button type="button" onclick="cuttingFilter='URGENT'; renderApp();" class="px-3.5 py-2 rounded-xl font-extrabold cursor-pointer ${cuttingFilter === 'URGENT' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-800 border border-rose-200'}">🔥 লাল সতর্কতা (${toBnNum(urgentCount)})</button><button type="button" onclick="cuttingFilter='DONE'; renderApp();" class="px-3.5 py-2 rounded-xl font-extrabold cursor-pointer ${cuttingFilter === 'DONE' ? 'bg-emerald-800 text-amber-300' : 'bg-slate-100 text-slate-700'}">✓ কাটিং ডান (${toBnNum(doneCount)})</button><button type="button" onclick="cuttingFilter='ALL'; renderApp();" class="px-3.5 py-2 rounded-xl font-extrabold cursor-pointer ${cuttingFilter === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">সব কাজ</button></div><input id="cutting-search-inp" type="text" value="${escapeHtmlAttr(cuttingSearch)}" oninput="cuttingSearch=this.value; renderApp();" placeholder="মেমো, নাম বা পোশাক..." class="px-3 py-2 rounded-xl border border-slate-300 font-bold outline-none focus:border-emerald-600" /></div>
-          <div class="space-y-2.5">${filtered.length === 0 ? `<div class="bg-white rounded-2xl p-10 text-center text-xs text-slate-400 font-bold border border-slate-200">এই তালিকায় কোনো কাটিং কাজ নেই।</div>` : filtered.map((x, idx) => `<div class="${x.isUrgent ? 'bg-rose-50 border-rose-400 border-2' : x.isCut ? 'bg-emerald-50/40 border-emerald-200 border' : 'bg-white border-slate-200 border'} rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xs"><div class="flex items-start gap-3 min-w-0"><div class="w-8 h-8 rounded-xl ${x.isUrgent ? 'bg-rose-600 text-white' : x.isCut ? 'bg-emerald-700 text-white' : 'bg-slate-900 text-amber-300'} flex items-center justify-center font-extrabold shrink-0">${toBnNum(idx + 1)}</div><div class="min-w-0 space-y-0.5"><div class="flex flex-wrap items-center gap-1.5"><span class="font-extrabold text-sm text-slate-900">${x.it.name} (x${toBnNum(x.it.qty)} পিস)</span><span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 text-[10px] font-extrabold">#${String(x.ord.id || '').replace('ORD-', '')}</span>${x.isUrgent ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold animate-pulse">🔴 কাটিং বাকি (${x.daysLeft <= 0 ? 'আজই!' : toBnNum(x.daysLeft) + ' দিন বাকি'})</span>` : ''}${x.isCut ? `<span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold">✓ কাটিং সম্পন্ন</span>` : ''}</div><div class="font-bold text-slate-700">কাস্টমার: ${x.ord.customerName} (${x.ord.customerPhone}) • <span class="${x.isUrgent ? 'text-rose-700 font-extrabold' : 'text-emerald-800 font-extrabold'}">ডেলিভারি: ${formatDateNice(x.ord.deliveryDate)}</span></div>${x.it.linkedFabric ? `<div class="text-[11px] font-bold text-slate-600">🧵 কাপড়: ${x.it.linkedFabric}</div>` : ''}${x.it.tagNote ? `<div class="inline-block px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-[10px]">🏷️ ${x.it.tagNote}</div>` : ''}</div></div><div class="flex flex-wrap items-center gap-1.5 shrink-0"><button type="button" onclick="openOrderMeasurementsViewModal('${x.ord.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 font-extrabold cursor-pointer">📏 মাপ দেখুন</button><button type="button" onclick="printOrderMemo('${x.ord.id}')" class="px-3 py-2 rounded-xl bg-slate-900 text-amber-300 font-extrabold cursor-pointer">🖨️ মেমো</button>${!x.isCut && hasPerm('cuttingDone') ? `<button type="button" onclick="markSingleItemCuttingDone('${x.ord.id}', '${x.it.uid}', false)" class="px-4 py-2 rounded-xl ${x.isUrgent ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-amber-500 hover:bg-amber-600 text-slate-950'} font-extrabold cursor-pointer">✂️ কাটিং ডান</button>` : ''}${x.isCut && !x.it.sewingDoneBy && hasPerm('sewingDone') ? `<button type="button" onclick="openSelfServiceDoneModal('${x.ord.id}', '${x.it.uid}', 'SEWING')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold cursor-pointer">🪡 সুইং ডান</button>` : ''}${x.it.sewingDoneBy && !x.it.completeDoneBy && hasPerm('completeDone') ? `<button type="button" onclick="openSelfServiceDoneModal('${x.ord.id}', '${x.it.uid}', 'COMPLETE')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold cursor-pointer">✨ কমপ্লিট ডান</button>` : ''}</div></div>`).join('')}</div>
+          <div class="space-y-3">
+            ${filtered.length === 0 ? `<div class="bg-white rounded-2xl p-10 text-center text-xs text-slate-400 font-bold border border-slate-200">এই তালিকায় কোনো কাটিং কাজ নেই।</div>` : filtered.map((g, idx) => `
+              <div class="${g.isUrgent ? 'bg-rose-50 border-rose-400 border-2' : g.allCutDone ? 'bg-emerald-50/40 border-emerald-200 border' : 'bg-white border-slate-200 border'} rounded-2xl p-3.5 sm:p-4 text-xs shadow-2xs space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b ${g.isUrgent ? 'border-rose-200' : 'border-slate-200'}">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl ${g.isUrgent ? 'bg-rose-600 text-white' : g.allCutDone ? 'bg-emerald-700 text-white' : 'bg-slate-900 text-amber-300'} flex items-center justify-center font-extrabold shrink-0">${toBnNum(idx + 1)}</div>
+                    <div class="min-w-0 space-y-0.5">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 text-[11px] font-extrabold">#${String(g.ord.id || '').replace('ORD-', '')}</span>
+                        <span class="font-extrabold text-sm text-slate-900">${g.ord.customerName}</span>
+                        <span class="text-slate-600 font-bold">(${g.ord.customerPhone})</span>
+                        ${g.isUrgent ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold animate-pulse">🔴 জরুরি (${g.daysLeft <= 0 ? 'আজই!' : toBnNum(g.daysLeft) + ' দিন বাকি'})</span>` : ''}
+                        ${g.allCutDone ? `<span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold">✓ সব কাটিং সম্পন্ন</span>` : ''}
+                      </div>
+                      <div class="font-bold text-slate-700">
+                        মোট পোশাক: <b>${toBnNum(g.tailorItems.length)} টি</b> • <span class="${g.isUrgent ? 'text-rose-700 font-extrabold' : 'text-emerald-800 font-extrabold'}">ডেলিভারি: ${formatDateNice(g.ord.deliveryDate)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openOrderMeasurementsViewModal('${g.ord.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 font-extrabold cursor-pointer">📏 মাপ দেখুন</button>
+                    <button type="button" onclick="printOrderMemo('${g.ord.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 font-extrabold cursor-pointer">🖨️ মেমো</button>
+                    ${g.pendingItems.length > 1 && hasPerm('cuttingDone') ? `<button type="button" onclick="markOrderCuttingDone('${g.ord.id}')" class="px-3.5 py-1.5 rounded-xl ${g.isUrgent ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} font-extrabold cursor-pointer">✓ সব কাটিং ডান (${toBnNum(g.pendingItems.length)})</button>` : ''}
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  ${g.tailorItems.map((it) => {
+                    const isCut = Boolean(it.cuttingDone || it.sewingDoneBy || it.completeDoneBy);
+                    return `
+                      <div class="p-2.5 rounded-xl bg-white/90 border ${isCut ? 'border-emerald-200' : (g.isUrgent ? 'border-rose-300' : 'border-slate-200')} flex flex-wrap items-center justify-between gap-2">
+                        <div class="min-w-0 space-y-0.5">
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-extrabold text-slate-900">${it.name} (x${toBnNum(it.qty)} পিস)</span>
+                            ${isCut ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ কাটিং ডান</span>` : ''}
+                          </div>
+                          ${it.linkedFabric ? `<div class="text-[11px] font-bold text-slate-600">🧵 কাপড়: ${it.linkedFabric}</div>` : ''}
+                          ${it.tagNote ? `<div class="inline-block px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-[10px]">🏷️ ${it.tagNote}</div>` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                          ${!isCut && hasPerm('cuttingDone') ? `<button type="button" onclick="markSingleItemCuttingDone('${g.ord.id}', '${it.uid}', false)" class="px-3.5 py-1.5 rounded-xl ${g.isUrgent ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-amber-500 hover:bg-amber-600 text-slate-950'} font-extrabold cursor-pointer">✂️ কাটিং ডান</button>` : ''}
+                          ${isCut && !it.sewingDoneBy && hasPerm('sewingDone') ? `<button type="button" onclick="openSelfServiceDoneModal('${g.ord.id}', '${it.uid}', 'SEWING')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold cursor-pointer">🪡 সুইং ডান</button>` : ''}
+                          ${it.sewingDoneBy && !it.completeDoneBy && hasPerm('completeDone') ? `<button type="button" onclick="openSelfServiceDoneModal('${g.ord.id}', '${it.uid}', 'COMPLETE')" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold cursor-pointer">✨ কমপ্লিট ডান</button>` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
         </div>
       `;
     }
@@ -983,7 +1086,7 @@
     }
 
     // ==========================================
-    // 5. NEW ORDER (POS)
+    // 5. NEW ORDER (POS) — FULL-WIDTH CART + 3 BIG PICKER BUTTONS
     // ==========================================
     function handleCustomerPhoneLookup(phoneVal) {
       state.orderForm.customerPhone = phoneVal;
@@ -1013,18 +1116,40 @@
       const matched = (state.orders || []).filter((o) => toEnNum(o.customerPhone || '').replace(/\D/g, '').includes(clean)); if (!matched.length) return '';
       return `<div class="p-2.5 rounded-xl bg-teal-50/80 border border-teal-300 space-y-2 text-[11px]"><div class="font-extrabold text-teal-950 flex justify-between"><span>♻️ পূর্বের অর্ডার সিরিয়াল (${toBnNum(matched.length)} টি)</span><span class="text-[10px] font-bold text-teal-700">সিরিয়ালে ক্লিক করুন</span></div><div class="space-y-1.5 max-h-52 overflow-y-auto">${matched.slice(0, 12).map((o) => { const isOpen = posHistoryExpandedOrderId === o.id, ti = (o.items || []).filter((it) => it.type === 'tailor'); return `<div class="bg-white rounded-lg border ${isOpen ? 'border-teal-500' : 'border-teal-200'} overflow-hidden"><button type="button" onclick="togglePosHistoryOrder('${o.id}')" class="w-full px-2.5 py-1.5 flex justify-between text-left cursor-pointer hover:bg-teal-50/60"><span class="font-extrabold truncate">#${String(o.id || '').replace('ORD-', '')} — ${formatDateNice(o.orderDate)} <span class="text-teal-700">(${toBnNum((o.items || []).length)} টি)</span></span><span class="text-teal-700 font-extrabold">${isOpen ? '▴' : '▾'}</span></button>${isOpen ? `<div class="px-2.5 pb-2 pt-1 border-t space-y-1.5 bg-slate-50/60">${ti.length === 0 ? `<div class="text-slate-400 text-[10px]">কোনো সেলাই পোশাক নেই।</div>` : ti.map((it) => `<div class="p-1.5 rounded bg-white border flex justify-between gap-2"><div class="min-w-0"><div class="font-extrabold truncate">${it.name} (x${toBnNum(it.qty)})</div></div><button type="button" onclick="cloneSingleItemToCart('${o.id}', '${it.uid}')" class="px-2 py-1 rounded bg-teal-600 text-white font-extrabold text-[10px] shrink-0 cursor-pointer">♻️ ক্লোন</button></div>`).join('')}${(o.items || []).length > 1 ? `<button type="button" onclick="cloneOrderItemsIntoCurrentCart('${o.id}')" class="w-full py-1 rounded bg-slate-900 text-amber-300 font-extrabold text-[10px] cursor-pointer">♻️ সব পোশাক একসাথে ক্লোন</button>` : ''}</div>` : ''}</div>`; }).join('')}</div></div>`;
     }
-    function renderPosPastOrdersBox() { const box = document.getElementById('pos-past-orders-box'); if (box) box.innerHTML = getPosPastOrdersBoxHtml(); }
+    function renderPosPastOrdersBox() { const box = document.getElementById('pos-past-orders-box'); if (box) box.innerHTML = editingOrderId ? '' : getPosPastOrdersBoxHtml(); }
     function togglePosHistoryOrder(orderId) { posHistoryExpandedOrderId = posHistoryExpandedOrderId === orderId ? null : orderId; renderPosPastOrdersBox(); }
     function cloneSingleItemToCart(orderId, itemUid) { const o = state.orders.find((x) => x.id === orderId), it = o?.items?.find((x) => x.uid === itemUid); if (!it) return; cartItems.push({ ...JSON.parse(JSON.stringify(it)), uid: 'CART-' + Date.now() + '-' + Math.floor(Math.random() * 1000), cuttingDone: false, sewingDoneBy: '', completeDoneBy: '' }); showToast(`♻️ "${it.name}" কার্টে ক্লোন হয়েছে!`, 'success'); renderApp(); }
     function cloneOrderItemsIntoCurrentCart(orderId) { const o = state.orders.find((x) => x.id === orderId); if (!o) return; (o.items || []).forEach((it, idx) => cartItems.push({ ...JSON.parse(JSON.stringify(it)), uid: 'CART-' + Date.now() + '-' + idx, cuttingDone: false, sewingDoneBy: '', completeDoneBy: '' })); showToast(`♻️ সব আইটেম ক্লোন হয়েছে!`, 'success'); renderApp(); }
-    function getPosCatalogItemsHtml() {
+
+    function getPosCatalogItemsHtml(tabOverride = '') {
+      const curTab = tabOverride || activePosTab;
       const q = normalizeSearchText(posSearchTerm);
-      if (activePosTab === 'TAILOR') {
+      if (curTab === 'TAILOR') {
         const fg = state.garments.filter((g) => !q || normalizeSearchText(g.name).includes(q));
-        return fg.length === 0 ? `<div class="col-span-full py-8 text-center text-xs text-slate-400">কোনো পোশাক পাওয়া যায়নি।</div>` : fg.map((g) => `<button type="button" onclick="openGarmentMeasureModal('${g.id}')" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/60 text-left transition flex flex-col justify-between gap-1.5 cursor-pointer"><div class="flex items-center gap-2"><span class="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center text-lg shrink-0">${g.icon || '👘'}</span><span class="font-extrabold text-xs text-slate-900 leading-tight">${g.name}</span></div><div class="text-[11px] font-extrabold text-emerald-700">মজুরি: ${formatTk(g.price)}</div></button>`).join('');
+        return fg.length === 0 ? `<div class="col-span-full py-8 text-center text-xs text-slate-400">কোনো পোশাক পাওয়া যায়নি।</div>` : fg.map((g) => `<button type="button" onclick="openGarmentMeasureModal('${g.id}')" class="p-3.5 rounded-xl border-2 border-emerald-200 hover:border-emerald-600 hover:bg-emerald-50 text-left transition flex flex-col justify-between gap-2 cursor-pointer bg-white shadow-2xs"><div class="flex items-center gap-2.5"><span class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl shrink-0">${g.icon || '👘'}</span><span class="font-extrabold text-sm text-slate-900 leading-tight">${g.name}</span></div><div class="text-xs font-extrabold text-emerald-700">মজুরি: ${formatTk(g.price)}</div></button>`).join('');
       }
-      const cat = activePosTab === 'FABRICS' ? 'Fabrics' : 'Product', fi = state.inventory.filter((i) => i.category === cat && (!q || normalizeSearchText(i.name).includes(q) || normalizeSearchText(i.id).includes(q)));
-      return fi.length === 0 ? `<div class="col-span-full py-8 text-center text-xs text-slate-400">কোনো আইটেম পাওয়া যায়নি।</div>` : fi.map((it) => `<button type="button" onclick="openInventorySellModal('${it.id}')" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/60 text-left transition flex flex-col justify-between gap-1.5 cursor-pointer"><div class="flex items-center gap-2"><span class="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 bg-slate-100">${it.category === 'Fabrics' ? '🧵' : '🧢'}</span><span class="font-extrabold text-xs text-slate-900 leading-tight">${it.name}</span></div><div class="flex justify-between text-[10px] font-bold"><span class="text-slate-500">স্টক: ${toBnNum(it.stock)}</span><span class="text-emerald-700 font-extrabold">${formatTk(it.sellPrice)}</span></div></button>`).join('');
+      const cat = curTab === 'FABRICS' ? 'Fabrics' : 'Product', fi = state.inventory.filter((i) => i.category === cat && (!q || normalizeSearchText(i.name).includes(q) || normalizeSearchText(i.id).includes(q)));
+      return fi.length === 0 ? `<div class="col-span-full py-8 text-center text-xs text-slate-400">কোনো আইটেম পাওয়া যায়নি।</div>` : fi.map((it) => `<button type="button" onclick="openInventorySellModal('${it.id}')" class="p-3.5 rounded-xl border-2 ${curTab==='FABRICS'?'border-blue-200 hover:border-blue-600 hover:bg-blue-50':'border-amber-200 hover:border-amber-500 hover:bg-amber-50'} text-left transition flex flex-col justify-between gap-2 cursor-pointer bg-white shadow-2xs"><div class="flex items-center gap-2.5"><span class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-slate-50 text-lg">${it.category === 'Fabrics' ? '🧵' : '🧢'}</span><span class="font-extrabold text-sm text-slate-900 leading-tight">${it.name}</span></div><div class="flex justify-between text-xs font-bold"><span class="text-slate-500">স্টক: ${toBnNum(it.stock)}</span><span class="text-emerald-700 font-extrabold">${formatTk(it.sellPrice)}</span></div></button>`).join('');
+    }
+    function openPosPickerModal(tabKey) {
+      activePosTab = tabKey;
+      posSearchTerm = '';
+      const meta = tabKey === 'TAILOR'
+        ? { title: '✂️ টেইলার্স আইটেম নির্বাচন করুন', color: 'emerald' }
+        : tabKey === 'FABRICS'
+          ? { title: '🧵 গজ কাপড় (Fabrics) নির্বাচন করুন', color: 'blue' }
+          : { title: '🧢 প্রোডাক্ট (Ready Items) নির্বাচন করুন', color: 'amber' };
+      openModal(`
+        <div class="px-4 py-3.5 border-b ${tabKey==='TAILOR'?'royal-gradient text-white':tabKey==='FABRICS'?'bg-blue-800 text-white':'bg-amber-500 text-slate-950'} flex items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-extrabold">${meta.title}</h3>
+          <button type="button" onclick="closeModal()" class="px-2.5 py-1 rounded-lg bg-black/15 hover:bg-black/25 font-extrabold cursor-pointer">✕</button>
+        </div>
+        <div class="p-3 sm:p-4 space-y-3 bg-slate-50">
+          <input id="pos-picker-search" type="text" autocomplete="off" oninput="posSearchTerm=this.value; document.getElementById('pos-picker-grid').innerHTML=getPosCatalogItemsHtml('${tabKey}');" placeholder="🔎 নাম বা কোড লিখে খুঁজুন..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-${meta.color}-500 bg-white text-sm font-bold outline-none" />
+          <div id="pos-picker-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[65vh] overflow-y-auto pr-1">${getPosCatalogItemsHtml(tabKey)}</div>
+        </div>
+      `, 'max-w-4xl');
+      setTimeout(() => document.getElementById('pos-picker-search')?.focus(), 40);
     }
     function handlePosSearchInput(val) { posSearchTerm = val; const g = document.getElementById('pos-catalog-grid'); if (g) g.innerHTML = getPosCatalogItemsHtml(); else renderApp(); }
     function updateCartItemQty(uid, newQty) {
@@ -1060,68 +1185,68 @@
       const fCount = state.inventory.filter((i) => i.category === 'Fabrics').length, pCount = state.inventory.filter((i) => i.category === 'Product').length;
       const subTotal = cartItems.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0), disc = Math.max(0, Number(state.orderForm.discount || 0)), netTotal = Math.max(0, subTotal - disc), paid = Math.max(0, Number(state.orderForm.paidAmount || 0)), due = Math.max(0, netTotal - paid);
       return `
-        <div class="space-y-3 lg:flex lg:flex-col lg:space-y-2.5">
-          ${editingOrderId ? `<div class="shrink-0 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold flex justify-between items-center"><span>🔄 অর্ডার এডিট মোড চালু — মেমো #${editingOrderId.replace('ORD-', '')}</span><button type="button" onclick="startFreshNewOrder()" class="px-3 py-1 rounded-lg bg-white border font-bold cursor-pointer">নতুন অর্ডারে ফিরুন</button></div>` : ''}
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:h-[calc(100vh-125px)] lg:min-h-[540px]">
-            <div class="order-1 lg:col-span-6 bg-white rounded-2xl p-3 border shadow-2xs text-xs flex flex-col gap-2 lg:h-full lg:min-h-0">
-              <div class="shrink-0 font-extrabold text-sm border-b pb-1.5 flex items-center justify-between">
-                <span>🧾 কাস্টমার তথ্য ও স্মার্ট কার্ট</span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">${toBnNum(cartItems.length)} টি আইটেম</span>
+        <div class="space-y-3 w-full">
+          ${editingOrderId ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-extrabold flex flex-wrap justify-between items-center gap-2"><span>✏️ মেমো #${editingOrderId.replace('ORD-', '')} এডিট চলছে</span><button type="button" onclick="startFreshNewOrder()" class="px-3 py-1 rounded-lg bg-white border border-amber-300 font-bold cursor-pointer">নতুন অর্ডারে ফিরুন</button></div>` : ''}
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+            <!-- বাম কলাম: কাস্টমার তথ্য ও স্মার্ট কার্ট -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-xs flex flex-col gap-2.5">
+              <div class="font-extrabold text-sm border-b border-slate-100 pb-2 flex items-center justify-between">
+                <span class="text-slate-900">🧾 কাস্টমার তথ্য ও স্মার্ট কার্ট</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">${toBnNum(cartItems.length)} টি আইটেম</span>
               </div>
-              <div class="shrink-0 grid grid-cols-2 gap-2">
-                <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">অর্ডার তারিখ</label><input type="date" value="${state.orderForm.orderDate}" onchange="state.orderForm.orderDate=this.value;" class="w-full px-2 py-1.5 rounded-lg border font-bold bg-slate-50" /></div>
-                <div><label class="block text-[10px] font-bold text-emerald-800 mb-0.5">ডেলিভারি তারিখ *</label><input type="date" value="${state.orderForm.deliveryDate}" onchange="state.orderForm.deliveryDate=this.value;" class="w-full px-2 py-1.5 rounded-lg border-2 border-emerald-500 font-extrabold bg-emerald-50/60" /></div>
-              </div>
-              <div class="shrink-0 p-2.5 rounded-xl bg-gradient-to-br from-emerald-50 via-teal-50/60 to-amber-50/70 border border-emerald-300 shadow-inner grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">অর্ডার তারিখ</label><input type="date" value="${state.orderForm.orderDate}" onchange="state.orderForm.orderDate=this.value;" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 font-bold bg-slate-50" /></div>
+                <div><label class="block text-[10px] font-bold text-emerald-800 mb-0.5">ডেলিভারি তারিখ *</label><input type="date" value="${state.orderForm.deliveryDate}" onchange="state.orderForm.deliveryDate=this.value;" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-emerald-400 font-extrabold bg-emerald-50/40" /></div>
                 <div class="relative">
                   <label class="block text-[10px] font-extrabold text-emerald-950 mb-0.5">📞 মোবাইল নম্বর *</label>
-                  <input id="pos-cust-phone" name="krm_phone_${posFormNonce}" type="tel" autocomplete="new-password" autocorrect="off" spellcheck="false" data-lpignore="true" value="${escapeHtmlAttr(state.orderForm.customerPhone)}" oninput="handleCustomerPhoneLookup(this.value)" placeholder="017XXXXXXXX" class="w-full px-2.5 py-1.5 rounded-lg border-2 border-emerald-500 bg-white text-sm font-extrabold text-slate-900 outline-none focus:ring-2 focus:ring-emerald-400" />
+                  <input id="pos-cust-phone" name="alk_phone_${posFormNonce}" type="tel" autocomplete="new-password" autocorrect="off" spellcheck="false" data-lpignore="true" value="${escapeHtmlAttr(state.orderForm.customerPhone)}" oninput="handleCustomerPhoneLookup(this.value)" placeholder="017XXXXXXXX" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-emerald-400 bg-white text-sm font-extrabold text-slate-900 outline-none focus:ring-2 focus:ring-emerald-200" />
                   <div id="pos-cust-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-emerald-400 rounded-xl shadow-xl z-20 max-h-44 overflow-y-auto"></div>
                 </div>
                 <div>
-                  <label class="block text-[10px] font-extrabold text-amber-950 mb-0.5">👤 কাস্টমারের নাম *</label>
-                  <input id="pos-cust-name" name="krm_name_${posFormNonce}" type="text" autocomplete="new-password" autocorrect="off" spellcheck="false" data-lpignore="true" value="${escapeHtmlAttr(state.orderForm.customerName)}" oninput="state.orderForm.customerName=this.value;" placeholder="কাস্টমারের নাম লিখুন..." class="w-full px-2.5 py-1.5 rounded-lg border-2 border-amber-400 bg-white text-sm font-extrabold text-slate-900 outline-none focus:ring-2 focus:ring-amber-300" />
+                  <label class="block text-[10px] font-extrabold text-slate-700 mb-0.5">👤 কাস্টমারের নাম *</label>
+                  <input id="pos-cust-name" name="alk_name_${posFormNonce}" type="text" autocomplete="new-password" autocorrect="off" spellcheck="false" data-lpignore="true" value="${escapeHtmlAttr(state.orderForm.customerName)}" oninput="state.orderForm.customerName=this.value;" placeholder="কাস্টমারের নাম লিখুন..." class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900 outline-none focus:border-emerald-500" />
                 </div>
-                <div class="sm:col-span-2">
-                  <label class="block text-[10px] font-extrabold text-teal-950 mb-0.5">📍 ঠিকানা (ঐচ্ছিক)</label>
-                  <input id="pos-cust-addr" name="krm_addr_${posFormNonce}" type="text" autocomplete="new-password" autocorrect="off" spellcheck="false" data-lpignore="true" value="${escapeHtmlAttr(state.orderForm.customerAddress)}" oninput="state.orderForm.customerAddress=this.value;" placeholder="গ্রাম / বাজার / এলাকা লিখুন" class="w-full px-2.5 py-1.5 rounded-lg border border-teal-300 bg-white text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-teal-300" />
+                <div class="col-span-2">
+                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">📍 ঠিকানা (ঐচ্ছিক)</label>
+                  <input id="pos-cust-addr" name="alk_addr_${posFormNonce}" type="text" autocomplete="new-password" autocorrect="off" spellcheck="false" data-lpignore="true" value="${escapeHtmlAttr(state.orderForm.customerAddress)}" oninput="state.orderForm.customerAddress=this.value;" placeholder="গ্রাম / বাজার / এলাকা লিখুন" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500" />
                 </div>
               </div>
-              <div id="pos-past-orders-box" class="shrink-0 empty:hidden max-h-24 overflow-y-auto">${getPosPastOrdersBoxHtml()}</div>
-              <div class="border rounded-xl bg-slate-50 overflow-x-auto overflow-y-auto flex-1 min-h-0">
-                ${cartItems.length === 0 ? `<div class="py-8 text-center text-slate-400 font-semibold">ডান পাশ থেকে পোশাক বা কাপড় সিলেক্ট করুন</div>` : `
+              <div id="pos-past-orders-box" class="empty:hidden max-h-28 overflow-y-auto">${editingOrderId ? '' : getPosPastOrdersBoxHtml()}</div>
+
+              <div class="border border-slate-200 rounded-xl bg-slate-50 overflow-x-auto max-h-[300px] overflow-y-auto">
+                ${cartItems.length === 0 ? `<div class="py-10 text-center text-slate-400 font-bold text-xs">ডানপাশের তালিকা থেকে পোশাক বা কাপড় সিলেক্ট করুন</div>` : `
                 <table class="w-full text-left border-collapse text-[11px]">
-                  <thead class="bg-slate-200/80 text-slate-800 font-extrabold sticky top-0 z-10">
+                  <thead class="bg-emerald-900 text-amber-300 font-extrabold sticky top-0 z-10">
                     <tr>
                       <th class="p-2">Item</th>
-                      <th class="p-2 text-center w-24">Qty (-/+)</th>
+                      <th class="p-2 text-center w-24">Qty</th>
                       <th class="p-2 text-right w-20">Rate</th>
                       <th class="p-2 text-right w-20">Total</th>
-                      <th class="p-2 text-center w-14">Actions</th>
+                      <th class="p-2 text-center w-16">Action</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y bg-white">
+                  <tbody class="divide-y divide-slate-200 bg-white">
                     ${cartItems.map((it) => {
                       const q = Number(it.qty || 1), r = Number(it.price || 0), t = Math.round(r * q), step = it.type === 'tailor' ? 1 : 0.25;
                       return `<tr class="hover:bg-slate-50">
-                        <td class="p-1.5 min-w-[100px]">
-                          ${it.type === 'tailor' ? `<button type="button" onclick="openGarmentMeasureModal('${it.refId}', '${it.uid}')" class="font-extrabold text-emerald-900 hover:underline text-left cursor-pointer leading-tight">${it.name}</button>` : `<div class="font-extrabold text-slate-900 leading-tight">${it.name}</div>`}
-                          ${it.tagNote ? `<div class="text-[9px] font-extrabold text-amber-800 truncate">🏷️ ${it.tagNote}</div>` : ''}
+                        <td class="p-2 min-w-[110px]">
+                          ${it.type === 'tailor' ? `<button type="button" onclick="openGarmentMeasureModal('${it.refId}', '${it.uid}')" class="font-extrabold text-emerald-900 hover:underline text-left cursor-pointer">${it.name}</button>` : `<div class="font-extrabold text-slate-900">${it.name}</div>`}
+                          ${it.tagNote ? `<div class="text-[9px] font-bold text-amber-800 truncate">🏷️ ${it.tagNote}</div>` : ''}
                         </td>
-                        <td class="p-1">
+                        <td class="p-1.5">
                           <div class="flex items-center justify-center gap-0.5">
                             <button type="button" onclick="updateCartItemQty('${it.uid}', ${(q - step).toFixed(2)})" class="w-5 h-5 rounded bg-slate-200 hover:bg-slate-300 font-extrabold cursor-pointer">−</button>
-                            <input id="cart-qty-${it.uid}" type="number" step="${step}" min="${step}" value="${q}" oninput="updateCartItemQty('${it.uid}', this.value)" class="w-10 text-center border rounded py-0.5 font-extrabold outline-none focus:border-emerald-500" />
+                            <input id="cart-qty-${it.uid}" type="number" step="${step}" min="${step}" value="${q}" oninput="updateCartItemQty('${it.uid}', this.value)" class="w-10 text-center border border-slate-300 rounded py-0.5 font-extrabold outline-none focus:border-emerald-500" />
                             <button type="button" onclick="updateCartItemQty('${it.uid}', ${(q + step).toFixed(2)})" class="w-5 h-5 rounded bg-slate-200 hover:bg-slate-300 font-extrabold cursor-pointer">+</button>
                           </div>
                         </td>
-                        <td class="p-1">
-                          <input id="cart-rate-${it.uid}" type="number" min="0" value="${r}" oninput="updateCartItemRate('${it.uid}', this.value)" class="w-16 text-right border rounded py-0.5 px-1 font-extrabold outline-none focus:border-emerald-500 ml-auto block" />
+                        <td class="p-1.5">
+                          <input id="cart-rate-${it.uid}" type="number" min="0" value="${r}" oninput="updateCartItemRate('${it.uid}', this.value)" class="w-16 text-right border border-slate-300 rounded py-0.5 px-1 font-extrabold outline-none focus:border-emerald-500 ml-auto block" />
                         </td>
-                        <td class="p-1">
+                        <td class="p-1.5">
                           <input id="cart-tot-${it.uid}" type="number" min="0" value="${t}" oninput="updateCartItemTotal('${it.uid}', this.value)" class="w-16 text-right border border-emerald-400 bg-emerald-50/40 rounded py-0.5 px-1 font-extrabold text-emerald-900 outline-none focus:border-emerald-600 ml-auto block" />
                         </td>
-                        <td class="p-1 text-center whitespace-nowrap">
+                        <td class="p-1.5 text-center whitespace-nowrap">
                           ${it.type === 'tailor' ? `<button type="button" onclick="openGarmentMeasureModal('${it.refId}', '${it.uid}')" class="p-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 cursor-pointer" title="মাপ ও ডিজাইন এডিট">✏️</button>` : ''}
                           <button type="button" onclick="removeCartItem('${it.uid}')" class="p-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer" title="মুছে ফেলুন">🗑️</button>
                         </td>
@@ -1130,18 +1255,33 @@
                   </tbody>
                 </table>`}
               </div>
-              <div class="shrink-0 sticky bottom-0 z-10 pt-2 border-t space-y-2 bg-white">
-                <div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">ছাড় / Discount</label><input type="number" min="0" value="${state.orderForm.discount || ''}" oninput="state.orderForm.discount=Number(this.value||0); updateNewOrderLiveTotals();" class="w-full px-2.5 py-1.5 rounded-xl border font-bold" /></div><div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">অগ্রিম / জমা (৳)</label><input id="pos-paid-inp" type="number" min="0" value="${state.orderForm.paidAmount || ''}" oninput="state.orderForm.paidAmount=Number(this.value||0); updateNewOrderLiveTotals();" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-emerald-500 font-extrabold" /></div><div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">মাধ্যম</label><select onchange="state.orderForm.paymentMethod=this.value;" class="w-full px-2 py-1.5 rounded-xl border font-bold"><option value="Cash" ${state.orderForm.paymentMethod==='Cash'?'selected':''}>Cash</option><option value="bKash" ${state.orderForm.paymentMethod==='bKash'?'selected':''}>bKash</option><option value="Nagad" ${state.orderForm.paymentMethod==='Nagad'?'selected':''}>Nagad</option><option value="Bank" ${state.orderForm.paymentMethod==='Bank'?'selected':''}>Bank</option></select></div></div>
-                <div class="grid grid-cols-2 gap-2"><div class="p-2 rounded-xl bg-slate-100 border flex items-center justify-between"><span class="text-[10px] font-bold text-slate-600">সর্বমোট বিল</span><span id="pos-net-total-val" class="text-sm font-extrabold">${formatTk(netTotal)}</span></div><div id="pos-due-box" class="p-2 rounded-xl ${due > 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border flex items-center justify-between"><span class="text-[10px] font-bold ${due > 0 ? 'text-rose-700' : 'text-emerald-700'}">বাকি (Due)</span><span id="pos-due-val" class="text-sm font-extrabold ${due > 0 ? 'text-rose-700' : 'text-emerald-800'}">${formatTk(due)}</span></div></div>
-                <div class="flex gap-2"><button type="button" onclick="applyFullPaidToNewOrder()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 font-extrabold cursor-pointer">পুরো টাকা জমা</button><button type="button" onclick="confirmAndSaveOrder()" class="flex-1 py-2 rounded-xl royal-gradient text-amber-300 font-extrabold text-sm shadow cursor-pointer">${editingOrderId ? '✓ অর্ডার আপডেট করুন' : '✓ অর্ডার সেভ ও মেমো প্রিন্ট'}</button></div>
+
+              <div class="pt-2 border-t border-slate-200 space-y-2 bg-white">
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">ছাড় / Discount</label><input type="number" min="0" value="${state.orderForm.discount || ''}" oninput="state.orderForm.discount=Number(this.value||0); updateNewOrderLiveTotals();" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 font-bold" /></div>
+                  <div><label class="block text-[10px] font-bold text-emerald-900 mb-0.5">অগ্রিম / জমা (৳)</label><input id="pos-paid-inp" type="number" min="0" value="${state.orderForm.paidAmount || ''}" oninput="state.orderForm.paidAmount=Number(this.value||0); updateNewOrderLiveTotals();" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-emerald-400 font-extrabold" /></div>
+                  <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">মাধ্যম</label><select onchange="state.orderForm.paymentMethod=this.value;" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 font-bold"><option value="Cash" ${state.orderForm.paymentMethod==='Cash'?'selected':''}>Cash</option><option value="bKash" ${state.orderForm.paymentMethod==='bKash'?'selected':''}>bKash</option><option value="Nagad" ${state.orderForm.paymentMethod==='Nagad'?'selected':''}>Nagad</option><option value="Bank" ${state.orderForm.paymentMethod==='Bank'?'selected':''}>Bank</option></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between"><span class="text-[11px] font-bold text-slate-600">সর্বমোট বিল</span><span id="pos-net-total-val" class="text-sm font-extrabold">${formatTk(netTotal)}</span></div>
+                  <div id="pos-due-box" class="p-2.5 rounded-xl ${due > 0 ? 'bg-rose-50 border-rose-300' : 'bg-emerald-50 border-emerald-300'} border flex items-center justify-between"><span class="text-[11px] font-bold ${due > 0 ? 'text-rose-700' : 'text-emerald-700'}">বাকি (Due)</span><span id="pos-due-val" class="text-sm font-extrabold ${due > 0 ? 'text-rose-700' : 'text-emerald-800'}">${formatTk(due)}</span></div>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="applyFullPaidToNewOrder()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 font-extrabold cursor-pointer">পুরো টাকা জমা</button>
+                  <button type="button" onclick="confirmAndSaveOrder()" class="flex-1 py-2 rounded-xl royal-gradient text-amber-300 font-extrabold text-sm shadow cursor-pointer">${editingOrderId ? '✓ অর্ডার আপডেট করুন' : '✓ অর্ডার সেভ ও মেমো প্রিন্ট'}</button>
+                </div>
               </div>
             </div>
-            <div class="order-2 lg:col-span-6 bg-white rounded-2xl p-3 border shadow-2xs flex flex-col gap-2.5 lg:h-full lg:min-h-0">
-              <div class="shrink-0 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex gap-1.5"><button type="button" onclick="activePosTab='TAILOR'; renderApp();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${activePosTab === 'TAILOR' ? 'bg-emerald-800 text-amber-300' : 'bg-slate-100 text-slate-700'}">✂️ টেইলার্স (${toBnNum(state.garments.length)})</button><button type="button" onclick="activePosTab='FABRICS'; renderApp();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${activePosTab === 'FABRICS' ? 'bg-emerald-800 text-amber-300' : 'bg-slate-100 text-slate-700'}">🧵 গজ কাপড় (${toBnNum(fCount)})</button><button type="button" onclick="activePosTab='PRODUCTS'; renderApp();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${activePosTab === 'PRODUCTS' ? 'bg-emerald-800 text-amber-300' : 'bg-slate-100 text-slate-700'}">🧢 প্রোডাক্ট (${toBnNum(pCount)})</button></div>
-                <input id="pos-catalog-search" type="text" autocomplete="off" value="${escapeHtmlAttr(posSearchTerm)}" oninput="handlePosSearchInput(this.value)" placeholder="আইটেম খুঁজুন..." class="px-3 py-1.5 rounded-xl border text-xs font-bold outline-none focus:border-emerald-600" />
+
+            <!-- ডান কলাম: টেইলার্স আইটেম, গজ কাপড় ও প্রোডাক্ট সাইড ক্যাটালগ -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-col gap-2.5 lg:sticky lg:top-16 lg:max-h-[calc(100vh-88px)]">
+              <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                <button type="button" onclick="activePosTab='TAILOR'; posSearchTerm=''; renderApp();" class="py-2 px-1 rounded-xl text-[11px] font-extrabold transition cursor-pointer ${activePosTab === 'TAILOR' ? 'bg-emerald-800 text-amber-300 shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">✂️ টেইলার্স (${toBnNum(state.garments.length)})</button>
+                <button type="button" onclick="activePosTab='FABRICS'; posSearchTerm=''; renderApp();" class="py-2 px-1 rounded-xl text-[11px] font-extrabold transition cursor-pointer ${activePosTab === 'FABRICS' ? 'bg-blue-700 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">🧵 কাপড় (${toBnNum(fCount)})</button>
+                <button type="button" onclick="activePosTab='PRODUCTS'; posSearchTerm=''; renderApp();" class="py-2 px-1 rounded-xl text-[11px] font-extrabold transition cursor-pointer ${activePosTab === 'PRODUCTS' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">🧢 প্রোডাক্ট (${toBnNum(pCount)})</button>
               </div>
-              <div id="pos-catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1 flex-1 lg:min-h-0 content-start">${getPosCatalogItemsHtml()}</div>
+              <input id="pos-catalog-search" type="text" autocomplete="off" value="${escapeHtmlAttr(posSearchTerm)}" oninput="handlePosSearchInput(this.value)" placeholder="🔎 আইটেমের নাম বা কোড খুঁজুন..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold outline-none focus:border-emerald-500 focus:bg-white shrink-0" />
+              <div id="pos-catalog-grid" class="grid grid-cols-2 gap-2 overflow-y-auto pr-1 flex-1 max-h-[520px] content-start">${getPosCatalogItemsHtml()}</div>
             </div>
           </div>
         </div>
@@ -1167,7 +1307,7 @@
       const sub = cartItems.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0), net = Math.max(0, sub - Math.max(0, Number(state.orderForm.discount || 0))), due = Math.max(0, net - Math.max(0, Number(state.orderForm.paidAmount || 0)));
       const nEl = document.getElementById('pos-net-total-val'), dEl = document.getElementById('pos-due-val'), dBox = document.getElementById('pos-due-box');
       if (nEl) nEl.textContent = formatTk(net); if (dEl) dEl.textContent = formatTk(due);
-      if (dBox) dBox.className = `p-2 rounded-xl ${due > 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border text-right`;
+      if (dBox) dBox.className = `p-3 rounded-xl ${due > 0 ? 'bg-rose-50 border-rose-400' : 'bg-emerald-50 border-emerald-400'} border-2 flex items-center justify-between`;
     }
     function applyFullPaidToNewOrder() {
       const sub = cartItems.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0);
@@ -1185,23 +1325,23 @@
         <div class="px-5 py-3.5 border-b royal-gradient text-white flex justify-between items-center"><div><h3 class="text-sm sm:text-base font-extrabold text-amber-300">✂️ ${grm.name} — মাপ ও ডিজাইন</h3><p class="text-[11px] text-emerald-200">ডিজাইন বা ড্রপডাউন সিলেক্ট করলে বিল অটো আপডেট হবে এবং ট্যাগ টিক দেওয়া থাকলে কারিগর কপির ট্যাগে যাবে</p></div><button type="button" onclick="closeModal()" class="p-1.5 text-white cursor-pointer">✕</button></div>
         <form onsubmit="submitGarmentToCart(event, '${grm.id}', '${editCartUid || ''}')" class="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto text-xs">
           <div class="grid grid-cols-3 gap-2.5">
-            <div><label class="block font-bold mb-1">পরিমাণ (Qty)</label><input id="grm-qty" type="number" min="1" value="${existing ? existing.qty : 1}" required class="w-full px-3 py-2 rounded-xl border border-emerald-400 font-extrabold text-sm" /></div>
-            <div><label class="block font-bold mb-1">দাম / সেলাই মজুরি (৳)</label><input id="grm-price" type="number" min="0" data-base="${basePrice}" value="${existing ? existing.price : basePrice}" required class="w-full px-3 py-2 rounded-xl border font-extrabold text-sm bg-emerald-50/40" /></div>
-            <div><label class="block font-bold mb-1">প্রায়োরিটি</label><select id="grm-priority" class="w-full px-2.5 py-2 rounded-xl border font-extrabold text-sm"><option value="Normal" ${prevPriority === 'Normal' ? 'selected' : ''}>Normal</option><option value="Urgent" ${prevPriority === 'Urgent' ? 'selected' : ''}>🔥 Urgent</option><option value="VIP" ${prevPriority === 'VIP' ? 'selected' : ''}>👑 VIP</option></select></div>
+            <div><label class="block font-bold mb-1">পরিমাণ (Qty)</label><input id="grm-qty" type="number" min="1" value="${existing ? existing.qty : 1}" required class="w-full px-3 py-2 rounded-xl border-2 border-emerald-400 font-extrabold text-sm" /></div>
+            <div><label class="block font-bold mb-1">দাম / সেলাই মজুরি (৳)</label><input id="grm-price" type="number" min="0" data-base="${basePrice}" value="${existing ? existing.price : basePrice}" required class="w-full px-3 py-2 rounded-xl border-2 border-emerald-400 font-extrabold text-sm bg-emerald-50/40" /></div>
+            <div><label class="block font-bold mb-1">প্রায়োরিটি</label><select id="grm-priority" class="w-full px-2.5 py-2 rounded-xl border-2 border-slate-300 font-extrabold text-sm"><option value="Normal" ${prevPriority === 'Normal' ? 'selected' : ''}>Normal</option><option value="Urgent" ${prevPriority === 'Urgent' ? 'selected' : ''}>🔥 Urgent</option><option value="VIP" ${prevPriority === 'VIP' ? 'selected' : ''}>👑 VIP</option></select></div>
           </div>
           <input id="grm-kfee" type="hidden" data-base="${baseKarFee}" value="${existing ? existing.karigorFee : baseKarFee}" />
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <div class="md:col-span-5 bg-slate-50 p-3 rounded-xl border space-y-2"><div class="font-extrabold">📏 ইঞ্চি মাপসমূহ *</div><div class="grid grid-cols-2 gap-1.5">${(grm.fields || []).map((f) => `<div><label class="block text-[10px] font-bold text-slate-600">${f}</label><input type="text" data-field="${f}" value="${prevMeas?.[f] || ''}" placeholder="-" class="grm-meas-field w-full px-2 py-1.5 rounded-lg border bg-white font-extrabold text-xs" /></div>`).join('')}</div></div>
+            <div class="md:col-span-5 bg-emerald-50/40 p-3 rounded-xl border-2 border-emerald-400 space-y-2"><div class="font-extrabold text-emerald-950">📏 ইঞ্চি মাপসমূহ *</div><div class="grid grid-cols-2 gap-1.5">${(grm.fields || []).map((f) => `<div class="p-1.5 rounded-lg bg-white border border-emerald-200"><label class="block text-[10px] font-extrabold text-emerald-900 mb-0.5">${f}</label><input type="text" data-field="${f}" value="${prevMeas?.[f] || ''}" placeholder="-" class="grm-meas-field w-full px-2 py-1.5 rounded-lg border-2 border-emerald-500 bg-white font-extrabold text-xs outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200" /></div>`).join('')}</div></div>
             <div class="md:col-span-7 space-y-3">
-              <div><label class="block font-bold mb-1">কাপড়ের নাম (ঐচ্ছিক)</label><select id="grm-linked-fabric" class="w-full px-3 py-2 rounded-xl border font-bold"><option value="">-- কাস্টমারের নিজস্ব কাপড় --</option>${fabrics.map((fb) => `<option value="${fb.name}" ${existing?.linkedFabric === fb.name ? 'selected' : ''}>${fb.name}</option>`).join('')}</select></div>
-              ${customDropdowns.length > 0 ? `<div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-2"><div class="font-extrabold text-blue-950">🔽 ডিজাইন ড্রপডাউনসমূহ</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${customDropdowns.map((grp) => {
+              <div><label class="block font-bold mb-1">কাপড়ের নাম (ঐচ্ছিক)</label><select id="grm-linked-fabric" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-bold"><option value="">-- কাস্টমারের নিজস্ব কাপড় --</option>${fabrics.map((fb) => `<option value="${fb.name}" ${existing?.linkedFabric === fb.name ? 'selected' : ''}>${fb.name}</option>`).join('')}</select></div>
+              ${customDropdowns.length > 0 ? `<div class="bg-blue-50/70 p-3 rounded-xl border-2 border-blue-300 space-y-2"><div class="font-extrabold text-blue-950">🔽 ডিজাইন ড্রপডাউনসমূহ</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${customDropdowns.map((grp) => {
                 const isTag = Boolean(grp.sendToTag);
                 const curVal = prevCustomSelections[grp.title] || '';
                 const grpCust = Number(grp.custExtra || 0);
                 const optRates = grp.optionRates || {};
                 return `<div>
                   <label class="flex justify-between text-[10px] font-bold text-blue-900 mb-0.5"><span>${grp.title}</span>${isTag ? `<span class="px-1.5 rounded bg-amber-200 text-amber-950 font-extrabold text-[9px]">🏷️ ট্যাগে যাবে</span>` : ''}</label>
-                  <select data-group="${escapeHtmlAttr(grp.title)}" data-send-tag="${isTag ? '1' : '0'}" data-cust-extra="${grpCust}" data-kar-extra="${Number(grp.karExtra || 0)}" data-rates="${escapeHtmlAttr(JSON.stringify(optRates))}" onchange="recalcGarmentDesignTotals()" class="grm-custom-dd w-full px-2.5 py-2 rounded-lg border border-blue-300 bg-white font-bold text-xs outline-none cursor-pointer">
+                  <select data-group="${escapeHtmlAttr(grp.title)}" data-send-tag="${isTag ? '1' : '0'}" data-cust-extra="${grpCust}" data-kar-extra="${Number(grp.karExtra || 0)}" data-rates="${escapeHtmlAttr(JSON.stringify(optRates))}" onchange="recalcGarmentDesignTotals()" class="grm-custom-dd w-full px-2.5 py-2 rounded-lg border-2 border-blue-400 bg-white font-bold text-xs outline-none cursor-pointer">
                     <option value="">-- নির্বাচন করুন --</option>
                     ${(grp.options || []).map((opt) => {
                       const oc = (optRates[opt] && Number(optRates[opt].custExtra || 0) > 0) ? Number(optRates[opt].custExtra) : grpCust;
@@ -1210,9 +1350,12 @@
                   </select>
                 </div>`;
               }).join('')}</div></div>` : ''}
-              <div class="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200 space-y-1.5"><div class="flex justify-between"><div class="font-extrabold text-emerald-950">🎨 স্পেশাল ডিজাইন অপশনসমূহ</div><span class="text-[10px] font-bold text-emerald-700">টিক দিলে দাম অটো বাড়বে</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto">${(grm.designs || []).map((d) => { const r = parseDesignRates(d, grm.designRates || {}); return `<label class="flex items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border cursor-pointer hover:border-emerald-500"><span class="flex items-center gap-1.5 min-w-0"><input type="checkbox" value="${escapeHtmlAttr(d)}" data-cust-extra="${r.custExtra}" data-kar-extra="${r.karExtra}" onchange="recalcGarmentDesignTotals()" ${prevDesigns.includes(d) ? 'checked' : ''} class="grm-design-chk accent-emerald-700" /><span class="text-[11px] font-bold truncate">${d}</span></span>${r.custExtra > 0 ? `<span class="text-[9px] font-extrabold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">+৳${toBnNum(r.custExtra)}</span>` : ''}</label>`; }).join('')}</div></div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div><label class="block font-bold mb-1">👥 গ্রুপের নাম (ঐচ্ছিক)</label><input id="grm-group-name" type="text" value="${escapeHtmlAttr(prevGroupName)}" class="w-full px-3 py-2 rounded-xl border font-bold" /></div><div><label class="block font-bold mb-1">📝 অতিরিক্ত ডিজাইন নোট</label><input id="grm-extra-note" type="text" value="${escapeHtmlAttr(prevExtraNote)}" class="w-full px-3 py-2 rounded-xl border font-bold" /></div></div>
-              <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300"><label class="block font-extrabold text-amber-950 mb-1">🏷️ ছোট্ট ট্যাগ নোট (কমপ্লিটম্যান ও কারিগর ট্যাগে দেখাবে)</label><input id="grm-tag-note" type="text" value="${escapeHtmlAttr(prevTagNote)}" placeholder="যেমন: সাদা বোতাম / জরুরি" class="w-full px-3 py-2 rounded-xl border border-amber-400 bg-white font-extrabold text-amber-950" /></div>
+              <div class="bg-emerald-50/60 p-3 rounded-xl border-2 border-emerald-300 space-y-1.5"><div class="flex justify-between"><div class="font-extrabold text-emerald-950">🎨 স্পেশাল ডিজাইন অপশনসমূহ</div><span class="text-[10px] font-bold text-emerald-700">টিক দিলে দাম অটো বাড়বে</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto">${(grm.designs || []).map((d) => { const r = parseDesignRates(d, grm.designRates || {}); return `<label class="flex items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border cursor-pointer hover:border-emerald-500"><span class="flex items-center gap-1.5 min-w-0"><input type="checkbox" value="${escapeHtmlAttr(d)}" data-cust-extra="${r.custExtra}" data-kar-extra="${r.karExtra}" onchange="recalcGarmentDesignTotals()" ${prevDesigns.includes(d) ? 'checked' : ''} class="grm-design-chk accent-emerald-700" /><span class="text-[11px] font-bold truncate">${d}</span></span>${r.custExtra > 0 ? `<span class="text-[9px] font-extrabold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">+৳${toBnNum(r.custExtra)}</span>` : ''}</label>`; }).join('')}</div></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-purple-50 border-2 border-purple-400"><label class="block font-extrabold text-purple-950 mb-1">👥 গ্রুপের নাম (ঐচ্ছিক)</label><input id="grm-group-name" type="text" value="${escapeHtmlAttr(prevGroupName)}" placeholder="যেমন: গ্রুপ-এ / ভাই" class="w-full px-3 py-2 rounded-xl border-2 border-purple-400 bg-white font-bold" /></div>
+                <div class="p-2.5 rounded-xl bg-sky-50 border-2 border-sky-400"><label class="block font-extrabold text-sky-950 mb-1">📝 অতিরিক্ত ডিজাইন নোট</label><input id="grm-extra-note" type="text" value="${escapeHtmlAttr(prevExtraNote)}" placeholder="বিশেষ কোনো নোট..." class="w-full px-3 py-2 rounded-xl border-2 border-sky-400 bg-white font-bold" /></div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50 border-2 border-amber-400"><label class="block font-extrabold text-amber-950 mb-1">🏷️ ছোট্ট ট্যাগ নোট (কমপ্লিটম্যান ও কারিগর ট্যাগে দেখাবে)</label><input id="grm-tag-note" type="text" value="${escapeHtmlAttr(prevTagNote)}" placeholder="যেমন: সাদা বোতাম / জরুরি" class="w-full px-3 py-2 rounded-xl border-2 border-amber-400 bg-white font-extrabold text-amber-950" /></div>
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">বাতিল</button><button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold cursor-pointer">✓ কার্টে যোগ করুন</button></div>
@@ -1263,7 +1406,7 @@
       closeModal(); showToast(`${grm.name} কার্টে যুক্ত হয়েছে!`, 'success'); renderApp();
     }
     function getNextUniqueOrderId() {
-      const startSerial = Number(state.memoSettings?.orderStartSerial || 1001);
+      const startSerial = Number(state.memoSettings?.orderStartSerial || 5656);
       let maxNum = Math.max(0, startSerial - 1);
       [...(state.orders || []), ...(state.deletedOrders || [])].forEach((o) => {
         const n = parseInt(toEnNum(String(o.id || '').replace(/\D/g, '')), 10);
@@ -1338,7 +1481,7 @@
           tagCounter += 1;
           return `<div style="box-sizing:border-box;border:1px solid #94a3b8;background:#f1f5f9;border-radius:3px;padding:3px 6px;font-size:9.5px;line-height:1.25;">${ms.karShowName ? `<div style="font-weight:800;">${ord.customerName}</div>` : ''}<div style="display:flex;justify-content:space-between;font-weight:800;"><span>Serial: ${serialNum}</span>${ms.karShowCode ? `<span>Code: ${tagCounter.toLocaleString('en-US')}${qty>1?` (${qi+1}/${qty})`:''}</span>` : ''}</div>${ms.karShowPhone ? `<div style="font-weight:800;">${toEnNum(ord.customerPhone)}</div>` : ''}${ms.karShowAddress && ord.customerAddress ? `<div style="font-weight:700;font-size:8.5px;">${ord.customerAddress}</div>` : ''}${cleanTagNote ? `<div style="margin-top:2px;padding:1px 4px;background:#fef3c7;border:1px solid #f59e0b;border-radius:2px;font-weight:800;color:#78350f;font-size:8.5px;">🏷️ ${cleanTagNote}</div>` : ''}</div>`;
         }).join('');
-        const me = Object.entries(item.measurements || {}).filter(([, v]) => v);
+        const me = getOrderedMeasurementsEntries(item);
         const totalKFee = Number(item.karigorFee || 0);
         const baseKFee = Number(item.baseKarigorFee || totalKFee);
         const extraKFee = Math.max(0, Number(item.designKarigorExtra || 0));
@@ -1392,7 +1535,7 @@
     function openOrderMeasurementsViewModal(orderId) {
       const ord = state.orders.find((o) => o.id === orderId); if (!ord) return;
       const tailorItems = (ord.items || []).filter((it) => it.type === 'tailor'), otherItems = (ord.items || []).filter((it) => it.type !== 'tailor');
-      openModal(`<div class="px-5 py-4 border-b royal-gradient text-white flex justify-between items-center"><div><h3 class="text-sm sm:text-base font-extrabold text-amber-300">📏 মেজারমেন্ট ও কাটিং শিট — মেমো #${String(ord.id || '').replace('ORD-', '')}</h3><p class="text-[11px] text-emerald-200">${ord.customerName} (${ord.customerPhone}) • ডেলিভারি: ${formatDateNice(ord.deliveryDate)}</p></div><button type="button" onclick="closeModal()" class="p-1.5 text-white cursor-pointer">✕</button></div><div class="p-4 sm:p-5 space-y-3.5 max-h-[82vh] overflow-y-auto text-xs">${tailorItems.length === 0 ? `<div class="p-6 text-center text-slate-400 font-bold">এই অর্ডারে কোনো সেলাই পোশাক নেই।</div>` : tailorItems.map((it, idx) => { const me = Object.entries(it.measurements || {}).filter(([, v]) => String(v || '').trim() !== ''), isCut = Boolean(it.cuttingDone || it.sewingDoneBy || it.completeDoneBy); return `<div class="p-4 rounded-2xl border-2 ${isCut?'border-emerald-300 bg-emerald-50/30':'border-amber-300 bg-amber-50/30'} space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2"><div><span class="px-2 py-0.5 rounded bg-slate-900 text-amber-300 font-extrabold text-[11px]">আইটেম ${toBnNum(idx+1)}</span><span class="font-extrabold text-sm ml-1.5">${it.name}</span><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold ml-1">x${toBnNum(it.qty)} পিস</span></div><div>${isCut?`<span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-[11px]">✓ কাটিং সম্পন্ন</span>`:(hasPerm('cuttingDone')?`<button type="button" onclick="markSingleItemCuttingDone('${ord.id}','${it.uid}',true)" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-[11px] cursor-pointer">✂️ কাটিং ডান দিন</button>`:`<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-extrabold text-[11px]">কাটিং বাকি</span>`)}</div></div>${it.linkedFabric?`<div class="font-bold">🧵 কাপড়: <span class="text-emerald-900 font-extrabold">${it.linkedFabric}</span></div>`:''}${it.tagNote?`<div class="inline-block px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-extrabold">🏷️ ট্যাগ নোট: ${it.tagNote}</div>`:''}<div><div class="font-extrabold mb-1.5">📐 ইঞ্চি মাপসমূহ:</div>${me.length===0?`<div class="text-slate-400">মাপ লেখা হয়নি</div>`:`<div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${me.map(([k,v])=>`<div class="p-2 rounded-xl bg-white border text-center"><div class="text-[10px] font-bold text-slate-500">${k}</div><div class="text-sm font-extrabold mt-0.5">${v}</div></div>`).join('')}</div>`}</div>${it.designNotes?`<div class="p-2.5 rounded-xl bg-white border border-emerald-200 font-bold">🎨 স্পেশাল ডিজাইন: <span class="text-emerald-950 font-extrabold">${it.designNotes}</span></div>`:''}<div class="flex flex-wrap justify-between text-[11px] font-bold text-slate-600 pt-1"><span>সুইং ফি: ${formatTk(it.karigorFee||0)} ${it.sewingDoneBy?`(✓ ${it.sewingDoneBy})`:''}</span><span>কমপ্লিট ফি: ${formatTk(it.completeFee||30)} ${it.completeDoneBy?`(✓ ${it.completeDoneBy})`:''}</span></div></div>`; }).join('')}${otherItems.length>0?`<div class="p-3 rounded-xl bg-slate-50 border"><div class="font-extrabold mb-1">🛍️ অন্যান্য কাপড় ও প্রোডাক্ট:</div><div class="font-bold">${otherItems.map((x)=>`${x.name} (x${toBnNum(x.qty)})`).join(', ')}</div></div>`:''}<div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t"><div class="flex flex-wrap gap-2"><button type="button" onclick="closeModal(); printOrderMemo('${ord.id}', true);" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold cursor-pointer">🖨️ কারিগর কপি প্রিন্ট</button><button type="button" onclick="closeModal(); printOrderMemo('${ord.id}', false);" class="px-3.5 py-2 rounded-xl bg-slate-900 text-amber-300 font-extrabold cursor-pointer">🧾 পুরো মেমো</button></div><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">বন্ধ করুন</button></div></div>`, 'max-w-3xl');
+      openModal(`<div class="px-5 py-4 border-b royal-gradient text-white flex justify-between items-center"><div><h3 class="text-sm sm:text-base font-extrabold text-amber-300">📏 মেজারমেন্ট ও কাটিং শিট — মেমো #${String(ord.id || '').replace('ORD-', '')}</h3><p class="text-[11px] text-emerald-200">${ord.customerName} (${ord.customerPhone}) • ডেলিভারি: ${formatDateNice(ord.deliveryDate)}</p></div><button type="button" onclick="closeModal()" class="p-1.5 text-white cursor-pointer">✕</button></div><div class="p-4 sm:p-5 space-y-3.5 max-h-[82vh] overflow-y-auto text-xs">${tailorItems.length === 0 ? `<div class="p-6 text-center text-slate-400 font-bold">এই অর্ডারে কোনো সেলাই পোশাক নেই।</div>` : tailorItems.map((it, idx) => { const me = getOrderedMeasurementsEntries(it), isCut = Boolean(it.cuttingDone || it.sewingDoneBy || it.completeDoneBy); return `<div class="p-4 rounded-2xl border-2 ${isCut?'border-emerald-300 bg-emerald-50/30':'border-amber-300 bg-amber-50/30'} space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2"><div><span class="px-2 py-0.5 rounded bg-slate-900 text-amber-300 font-extrabold text-[11px]">আইটেম ${toBnNum(idx+1)}</span><span class="font-extrabold text-sm ml-1.5">${it.name}</span><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold ml-1">x${toBnNum(it.qty)} পিস</span></div><div>${isCut?`<span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-[11px]">✓ কাটিং সম্পন্ন</span>`:(hasPerm('cuttingDone')?`<button type="button" onclick="markSingleItemCuttingDone('${ord.id}','${it.uid}',true)" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-[11px] cursor-pointer">✂️ কাটিং ডান দিন</button>`:`<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-extrabold text-[11px]">কাটিং বাকি</span>`)}</div></div>${it.linkedFabric?`<div class="font-bold">🧵 কাপড়: <span class="text-emerald-900 font-extrabold">${it.linkedFabric}</span></div>`:''}${it.tagNote?`<div class="inline-block px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-extrabold">🏷️ ট্যাগ নোট: ${it.tagNote}</div>`:''}<div><div class="font-extrabold mb-1.5">📐 ইঞ্চি মাপসমূহ:</div>${me.length===0?`<div class="text-slate-400">মাপ লেখা হয়নি</div>`:`<div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${me.map(([k,v])=>`<div class="p-2 rounded-xl bg-white border text-center"><div class="text-[10px] font-bold text-slate-500">${k}</div><div class="text-sm font-extrabold mt-0.5">${v}</div></div>`).join('')}</div>`}</div>${it.designNotes?`<div class="p-2.5 rounded-xl bg-white border border-emerald-200 font-bold">🎨 স্পেশাল ডিজাইন: <span class="text-emerald-950 font-extrabold">${it.designNotes}</span></div>`:''}<div class="flex flex-wrap justify-between text-[11px] font-bold text-slate-600 pt-1"><span>সুইং ফি: ${formatTk(it.karigorFee||0)} ${it.sewingDoneBy?`(✓ ${it.sewingDoneBy})`:''}</span><span>কমপ্লিট ফি: ${formatTk(it.completeFee||30)} ${it.completeDoneBy?`(✓ ${it.completeDoneBy})`:''}</span></div></div>`; }).join('')}${otherItems.length>0?`<div class="p-3 rounded-xl bg-slate-50 border"><div class="font-extrabold mb-1">🛍️ অন্যান্য কাপড় ও প্রোডাক্ট:</div><div class="font-bold">${otherItems.map((x)=>`${x.name} (x${toBnNum(x.qty)})`).join(', ')}</div></div>`:''}<div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t"><div class="flex flex-wrap gap-2"><button type="button" onclick="closeModal(); printOrderMemo('${ord.id}', true);" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold cursor-pointer">🖨️ কারিগর কপি প্রিন্ট</button><button type="button" onclick="closeModal(); printOrderMemo('${ord.id}', false);" class="px-3.5 py-2 rounded-xl bg-slate-900 text-amber-300 font-extrabold cursor-pointer">🧾 পুরো মেমো</button></div><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">বন্ধ করুন</button></div></div>`, 'max-w-3xl');
     }
     function getGradeLabelBn(grade, pct) { const p = Number(pct || 100); return grade === 'MIDDLE' ? `মিডল (${toBnNum(p)}%)` : grade === 'JUNIOR' ? `জুনিয়র (${toBnNum(p)}%)` : grade === 'CUSTOM' ? `কাস্টম (${toBnNum(p)}%)` : `সিনিয়র (${toBnNum(p)}%)`; }
     function openSelfServiceDoneModal(orderId, itemUid, stage = 'SEWING') {
@@ -1600,11 +1743,38 @@
     function renderOrdersList() {
       if (!hasPerm('viewOrders')) return `<div class="p-6 rounded-2xl bg-rose-50 text-rose-800 text-xs font-extrabold text-center">⛔ আপনার অর্ডার তালিকা দেখার অনুমতি নেই।</div>`;
       const q = normalizeSearchText(state.orderSearch || ''), sf = state.orderStatusFilter || 'ALL';
-      const filtered = sortOrdersByUrgency((state.orders || []).filter((o) => (sf === 'ALL' || o.status === sf) && (!q || normalizeSearchText([o.id, o.customerName, o.customerPhone, (o.items || []).map((x) => x.name).join(' ')].join(' ')).includes(q))));
+      const filtered = (state.orders || [])
+        .filter((o) => (sf === 'ALL' || o.status === sf) && (!q || normalizeSearchText([o.id, o.customerName, o.customerPhone, (o.items || []).map((x) => x.name).join(' ')].join(' ')).includes(q)))
+        .sort((a, b) => {
+          const na = parseInt(toEnNum(String(a.id || '').replace(/\D/g, '')), 10) || 0;
+          const nb = parseInt(toEnNum(String(b.id || '').replace(/\D/g, '')), 10) || 0;
+          return nb - na;
+        });
       const delCount = Array.isArray(state.deletedOrders) ? state.deletedOrders.length : 0;
       return `<div class="space-y-4"><div class="bg-white rounded-2xl p-4 border shadow-2xs flex flex-wrap justify-between gap-2 text-xs"><div class="flex flex-wrap gap-1.5">${[['ALL','সব অর্ডার'],['Cutting','✂️ কাটিং'],['Sewing','🪡 সেলাই'],['Ready','✨ Ready'],['Delivered','📦 ডেলিভারি']].map(([k,l])=>`<button type="button" onclick="state.orderStatusFilter='${k}'; renderApp();" class="px-3 py-1.5 rounded-xl font-extrabold cursor-pointer ${sf===k?'bg-emerald-800 text-amber-300':'bg-slate-100 text-slate-700'}">${l}</button>`).join('')}${isMasterAdmin()?`<button type="button" onclick="openRecycleBinModal()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-extrabold cursor-pointer">🗑️ রিসাইকেল বিন (${toBnNum(delCount)})</button>`:''}</div><input id="order-search-inp" type="text" value="${escapeHtmlAttr(state.orderSearch||'')}" oninput="state.orderSearch=this.value; renderApp();" placeholder="মেমো, নাম বা মোবাইল..." class="px-3 py-2 rounded-xl border font-bold" /></div><div class="space-y-2.5">${filtered.length===0?`<div class="bg-white rounded-2xl p-10 text-center text-xs text-slate-400 border">কোনো অর্ডার পাওয়া যায়নি।</div>`:filtered.map((o)=>{ const bd=calculateFinancials([o]).orderBreakdown[0], urg=getDeliveryUrgencyInfo(o), ti=(o.items||[]).filter((it)=>it.type==='tailor'), acd=ti.length>0&&ti.every((it)=>it.cuttingDone||it.sewingDoneBy||it.completeDoneBy), mode=o.status==='Ready'?'READY':o.status==='Delivered'?'DELIVERED':'ORDER'; return `<div class="bg-white rounded-2xl p-4 border shadow-2xs space-y-2.5 text-xs"><div class="flex flex-wrap justify-between gap-2"><div><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-slate-900 text-amber-300 font-extrabold">#${String(o.id||'').replace('ORD-','')}</span><span class="font-extrabold text-sm">${o.customerName}</span><span class="text-slate-600 font-bold">(${o.customerPhone})</span>${urg.badgeHtml}<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-900">${o.status}</span></div><div class="text-[11px] font-bold text-slate-600 mt-1">ডেলিভারি: <span class="text-emerald-800">${formatDateNice(o.deliveryDate)}</span> • ${(o.items||[]).map((i)=>`${i.name} (x${toBnNum(i.qty)})`).join(', ')}</div></div><div class="text-right font-extrabold"><div>মোট: ${formatTk(bd.netTotal)}</div><div class="text-emerald-700">জমা: ${formatTk(o.paidAmount)}</div><div class="${bd.due>0?'text-rose-600':'text-emerald-700'}">বাকি: ${formatTk(bd.due)}</div></div></div><div class="flex flex-wrap justify-between gap-2 pt-2 border-t"><div class="flex flex-wrap gap-1.5"><button type="button" onclick="openOrderMeasurementsViewModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 font-extrabold cursor-pointer">📏 মাপ</button><button type="button" onclick="printOrderMemo('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-extrabold cursor-pointer">🖨️ মেমো</button><button type="button" onclick="dispatchAutomatedWhatsApp(state.orders.find(x=>x.id==='${o.id}'),'${mode}')" class="px-2.5 py-1.5 rounded-lg bg-green-600 text-white font-extrabold cursor-pointer">📲 WhatsApp</button><button type="button" onclick="dispatchOrderSms(state.orders.find(x=>x.id==='${o.id}'),'${mode}',false)" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-extrabold cursor-pointer">📩 SMS</button>${hasPerm('newOrder')?`<button type="button" onclick="editExistingOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-extrabold cursor-pointer">✏️ এডিট</button>`:''}${isMasterAdmin()?`<button type="button" onclick="openDeleteOrderModal('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-extrabold cursor-pointer">🗑️ ডিলিট</button>`:''}</div><div class="flex gap-1.5">${ti.length>0&&!acd&&hasPerm('cuttingDone')?`<button type="button" onclick="markOrderCuttingDone('${o.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold cursor-pointer">✂️ কাটিং ডান</button>`:''}${o.status!=='Delivered'&&hasPerm('delivery')?`<button type="button" onclick="openDeliveryCheckoutModal('${o.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-extrabold cursor-pointer">📦 ডেলিভারি দিন</button>`:''}</div></div></div>`; }).join('')}</div></div>`;
     }
-    function editExistingOrder(id) { if (!hasPerm('newOrder')) return; const o = state.orders.find((x) => x.id === id); if (!o) return; editingOrderId = o.id; posFormNonce = Date.now(); cartItems = JSON.parse(JSON.stringify(o.items || [])); state.orderForm = { orderDate: o.orderDate, deliveryDate: o.deliveryDate, customerPhone: o.customerPhone || '', customerName: o.customerName || '', customerAddress: o.customerAddress || '', discount: Number(o.discount || 0), paidAmount: Number(o.paidAmount || 0), paymentMethod: o.paymentMethod || 'Cash' }; navigateToTab('new-order'); }
+    function editExistingOrder(id) {
+      if (!hasPerm('newOrder')) return;
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      editingOrderId = o.id;
+      activePosTab = 'TAILOR';
+      posSearchTerm = '';
+      posHistoryExpandedOrderId = null;
+      posFormNonce = Date.now();
+      cartItems = JSON.parse(JSON.stringify(o.items || []));
+      state.orderForm = {
+        orderDate: o.orderDate,
+        deliveryDate: o.deliveryDate,
+        customerPhone: o.customerPhone || '',
+        customerName: o.customerName || '',
+        customerAddress: o.customerAddress || '',
+        discount: Number(o.discount || 0),
+        paidAmount: Number(o.paidAmount || 0),
+        paymentMethod: o.paymentMethod || 'Cash'
+      };
+      navigateToTab('new-order');
+    }
     function openDeliveryCheckoutModal(id) {
       if (!hasPerm('delivery')) { showToast('⛔ আপনার ডেলিভারি দেওয়ার অনুমতি নেই!', 'warn'); return; }
       const o = state.orders.find((x) => x.id === id); if (!o) return; const bd = calculateFinancials([o]).orderBreakdown[0];
@@ -1750,7 +1920,7 @@
                   </div>
                 </div>
                 <div class="space-y-1">${(o.items || []).map((it) => {
-                  const me = Object.entries(it.measurements || {}).filter(([, v]) => String(v || '').trim() !== '').map(([k, v]) => `${k}: ${v}`).join(', ');
+                  const me = getOrderedMeasurementsEntries(it).map(([k, v]) => `${k}: ${v}`).join(', ');
                   return `<div class="bg-white p-2 rounded-lg border"><div class="flex justify-between font-extrabold"><span>${it.name} (x${toBnNum(it.qty)})</span><span>${formatTk(Number(it.price || 0) * Number(it.qty || 1))}</span></div>${me ? `<div class="text-[10px] text-slate-600 mt-0.5">📏 ${me}</div>` : ''}${it.designNotes ? `<div class="text-[10px] text-emerald-800 mt-0.5">🎨 ${it.designNotes}</div>` : ''}</div>`;
                 }).join('')}</div>
                 <div class="flex justify-between text-[11px] font-bold pt-1"><span>বিল: <b>${formatTk(bd.netTotal)}</b></span><span class="text-emerald-700">জমা: <b>${formatTk(o.paidAmount)}</b></span><span class="${bd.due > 0 ? 'text-rose-600' : 'text-emerald-700'}">বাকি: <b>${formatTk(bd.due)}</b></span></div>
@@ -1875,20 +2045,105 @@
     function submitNewPurchase(e) { e.preventDefault(); const sup = state.suppliers.find((s) => s.id === document.getElementById('pur-sup').value), inv = state.inventory.find((i) => i.id === document.getElementById('pur-item').value), qty = Number(document.getElementById('pur-qty').value || 0), rate = Number(document.getElementById('pur-rate').value || 0), paid = Number(document.getElementById('pur-paid').value || 0); if (!sup || !inv) return; const total = qty * rate, due = Math.max(0, total - paid); inv.stock = Number(inv.stock || 0) + qty; inv.costPrice = rate; sup.due = Number(sup.due || 0) + due; state.purchases.unshift({ id: 'PUR-' + Date.now(), date: new Date().toISOString().split('T')[0], supplierId: sup.id, supplierName: sup.name, itemId: inv.id, itemName: inv.name, qty, rate, total, paid, due }); persistState(); closeModal(); renderApp(); }
 
     // ==========================================
-    // 10A. TAILOR ITEMS (WITH ADD, EDIT, DROPDOWN TAG & DELETE!)
+    // 10A. TAILOR ITEMS (WITH ADD, EDIT, DROPDOWN TAG & GROUP DELETE BUTTON!)
     // ==========================================
     function renderServicesAndMeasurements() {
       return `
         <div class="space-y-4">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div><h2 class="text-base font-extrabold text-slate-900">✂️ টেইলার্স আইটেম ও মজুরি তালিকা (${toBnNum(state.garments.length)} টি)</h2><p class="text-xs text-slate-500">নতুন পোশাক যোগ, মাপের ঘর, ডিজাইন ও রেট, কাস্টম সার্চেবল ড্রপডাউন (🏷️ ট্যাগ টিকসহ) ও ডিলিট</p></div>
-            ${isMasterAdmin() ? `<button type="button" onclick="openAddNewGarmentModal()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">+ নতুন পোশাক যোগ</button>` : ''}
+            ${isMasterAdmin() ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="openQuickCopyGarmentSetupModal()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold cursor-pointer">📋 সেটআপ কপি করুন</button><button type="button" onclick="openAddNewGarmentModal()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer">+ নতুন পোশাক যোগ</button></div>` : ''}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             ${state.garments.map((g) => `<div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-extrabold text-sm text-slate-900">${g.icon || '👘'} ${g.name}</div><div class="text-slate-500 mt-0.5">মজুরি: <b>${formatTk(g.price)}</b> • কারিগর: <b>${formatTk(g.karigorFee)}</b> • কমপ্লিট: <b>${formatTk(g.completeFee || 30)}</b></div><div class="text-[10px] text-emerald-700 font-bold mt-0.5">মাপ: ${toBnNum((g.fields || []).length)} টি • ডিজাইন: ${toBnNum((g.designs || []).length)} টি • ড্রপডাউন: ${toBnNum((g.customDropdowns || []).length)} টি</div></div>${isMasterAdmin() ? `<div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="openEditGarmentDesignsModal('${g.id}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold cursor-pointer">✏️ এডিট</button><button type="button" onclick="openDeleteGarmentModal('${g.id}')" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold cursor-pointer" title="ডিলিট">🗑️</button></div>` : ''}</div>`).join('')}
           </div>
         </div>
       `;
+    }
+    function openQuickCopyGarmentSetupModal() {
+      if (!requireMasterGuard('সেটআপ কপি')) return;
+      const list = state.garments || [];
+      if (list.length < 2) { showToast('কপি করার জন্য অন্তত ২টি পোশাক থাকতে হবে!', 'warn'); return; }
+      const firstId = list[0].id;
+      openModal(`
+        <div class="px-5 py-4 border-b bg-teal-800 text-white flex justify-between items-center">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-amber-300">📋 এক ক্লিকে সেটআপ কপি করুন</h3>
+            <p class="text-[11px] text-teal-100">যেকোনো একটি আইটেম থেকে হুবহু অন্য আইটেমে কপি করুন</p>
+          </div>
+          <button type="button" onclick="closeModal()" class="text-white cursor-pointer text-base">✕</button>
+        </div>
+        <div class="p-4 sm:p-5 space-y-3.5 max-h-[80vh] overflow-y-auto text-xs">
+          <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-1.5">
+            <label class="block font-extrabold text-teal-950">১. কোন আইটেম থেকে কপি করবেন?</label>
+            <select id="qcopy-src-id" onchange="renderQuickCopyTargetsList()" class="w-full px-3 py-2 rounded-xl border-2 border-teal-500 bg-white font-extrabold text-sm outline-none">
+              ${list.map((g) => `<option value="${g.id}">${g.icon || '👘'} ${g.name} (মজুরি: ${formatTk(g.price)})</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="font-extrabold text-slate-900">২. কী কী কপি করবেন?</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border cursor-pointer font-bold"><input id="qcopy-inc-rates" type="checkbox" checked class="accent-teal-700 w-4 h-4" /><span>💰 মূল মজুরি, কারিগর ফি ও কমপ্লিট ফি</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border cursor-pointer font-bold"><input id="qcopy-inc-fields" type="checkbox" checked class="accent-teal-700 w-4 h-4" /><span>📏 মাপের ঘরসমূহ (Fields)</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border cursor-pointer font-bold"><input id="qcopy-inc-designs" type="checkbox" checked class="accent-teal-700 w-4 h-4" /><span>🎨 ডিজাইন (চেকবক্স) ও ২টি রেট</span></label>
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border cursor-pointer font-bold"><input id="qcopy-inc-dd" type="checkbox" checked class="accent-teal-700 w-4 h-4" /><span>🔽 ডিজাইন ড্রপডাউন গ্রুপসমূহ</span></label>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-amber-950">৩. কোন কোন আইটেমে বসাবেন? (আগেরগুলো বাতিল হবে)</span>
+              <button type="button" onclick="toggleAllQuickCopyTargets()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-400 text-amber-950 font-extrabold text-[11px] cursor-pointer">সব সিলেক্ট / আনসিলেক্ট</button>
+            </div>
+            <div id="qcopy-targets-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2 border-t">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">বাতিল</button>
+            <button type="button" onclick="confirmQuickCopyGarmentSetup()" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold shadow cursor-pointer">✓ কপি নিশ্চিত করুন</button>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+      renderQuickCopyTargetsList(firstId);
+    }
+    function renderQuickCopyTargetsList(forceSrcId = '') {
+      const wrap = document.getElementById('qcopy-targets-wrap'); if (!wrap) return;
+      const srcId = forceSrcId || document.getElementById('qcopy-src-id')?.value || '';
+      const others = (state.garments || []).filter((g) => g.id !== srcId);
+      wrap.innerHTML = others.map((og) => `<label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 hover:bg-teal-50 cursor-pointer"><input type="checkbox" value="${og.id}" class="qcopy-tgt-chk accent-teal-700 w-4 h-4" /><span class="font-bold text-slate-800 truncate">${og.icon || '👘'} ${og.name}</span></label>`).join('');
+    }
+    function toggleAllQuickCopyTargets() {
+      const chks = Array.from(document.querySelectorAll('.qcopy-tgt-chk'));
+      const allChecked = chks.length > 0 && chks.every((c) => c.checked);
+      chks.forEach((c) => { c.checked = !allChecked; });
+    }
+    function confirmQuickCopyGarmentSetup() {
+      if (!requireMasterGuard('সেটআপ কপি')) return;
+      const srcId = document.getElementById('qcopy-src-id')?.value || '';
+      const src = (state.garments || []).find((g) => g.id === srcId);
+      if (!src) { showToast('সঠিক সোর্স আইটেম পাওয়া যায়নি!', 'warn'); return; }
+      const targetIds = Array.from(document.querySelectorAll('.qcopy-tgt-chk:checked')).map((c) => c.value);
+      if (targetIds.length === 0) { showToast('অন্তত একটি আইটেমে টিক দিন!', 'warn'); return; }
+      const incRates = Boolean(document.getElementById('qcopy-inc-rates')?.checked);
+      const incFields = Boolean(document.getElementById('qcopy-inc-fields')?.checked);
+      const incDesigns = Boolean(document.getElementById('qcopy-inc-designs')?.checked);
+      const incDd = Boolean(document.getElementById('qcopy-inc-dd')?.checked);
+      if (!incRates && !incFields && !incDesigns && !incDd) { showToast('কী কী কপি করবেন তাতে টিক দিন!', 'warn'); return; }
+      let count = 0;
+      targetIds.forEach((tId) => {
+        const t = (state.garments || []).find((g) => g.id === tId);
+        if (!t) return;
+        if (incRates) { t.price = Number(src.price || 0); t.karigorFee = Number(src.karigorFee || 0); t.completeFee = Number(src.completeFee || 30); }
+        if (incFields) { t.fields = JSON.parse(JSON.stringify(src.fields || [])); }
+        if (incDesigns) { t.designs = JSON.parse(JSON.stringify(src.designs || [])); t.designRates = JSON.parse(JSON.stringify(src.designRates || {})); }
+        if (incDd) { t.customDropdowns = JSON.parse(JSON.stringify(src.customDropdowns || [])); }
+        count += 1;
+      });
+      persistState();
+      closeModal();
+      showToast(`✓ "${src.name}" থেকে ${toBnNum(count)} টি আইটেমে সফলভাবে কপি হয়েছে!`, 'success');
+      renderApp();
     }
     function openDeleteGarmentModal(grmId) {
       if (!requireMasterGuard('পোশাক ডিলিট')) return;
@@ -1975,7 +2230,7 @@
                     <div class="flex-1 min-w-[140px]"><label class="block text-[9px] font-extrabold text-slate-600 mb-0.5">গ্রুপের নাম</label><input type="text" value="${escapeHtmlAttr(grp.title || '')}" placeholder="যেমন: বোতাম / কলার স্টাইল" class="edg-dd-title w-full px-2.5 py-1.5 rounded-lg border font-bold" /></div>
                     <div class="w-20"><label class="block text-[9px] font-extrabold text-emerald-700 text-center mb-0.5">কাস্টমার +</label><input type="number" min="0" value="${Number(grp.custExtra || 0)}" class="edg-dd-cust w-full px-2 py-1.5 rounded-lg border border-emerald-300 font-bold text-center" /></div>
                     <div class="w-20"><label class="block text-[9px] font-extrabold text-amber-800 text-center mb-0.5">কারিগর +</label><input type="number" min="0" value="${Number(grp.karExtra || 0)}" class="edg-dd-kar w-full px-2 py-1.5 rounded-lg border border-amber-400 font-bold text-center" /></div>
-                    <button type="button" onclick="this.closest('.edg-dd-row').remove()" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold cursor-pointer">✕</button>
+                    <button type="button" onclick="this.closest('.edg-dd-row').remove()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[11px] whitespace-nowrap cursor-pointer" title="পুরো ড্রপডাউন গ্রুপটি মুছে ফেলুন">🗑️ গ্রুপ ডিলিট</button>
                   </div>
                   <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-[10px] font-extrabold text-amber-950 cursor-pointer"><input type="checkbox" ${grp.sendToTag ? 'checked' : ''} class="edg-dd-tag accent-amber-600 w-3.5 h-3.5" /><span>🏷️ কারিগর কপির ট্যাগে যুক্ত করুন</span></label>
                   <div class="space-y-1.5 pt-1 border-t border-slate-100">
@@ -1998,6 +2253,7 @@
               </div>
               <div class="bg-white p-3 rounded-xl border border-teal-200 space-y-1.5">
                 <div class="font-extrabold text-slate-800 mb-1">কী কী কপি করবেন?</div>
+                <label class="flex items-center gap-2 font-bold cursor-pointer"><input id="edg-copy-inc-rates" type="checkbox" checked class="accent-teal-700 w-4 h-4" /><span>💰 মূল মজুরি, কারিগর ফি ও কমপ্লিট ফি</span></label>
                 <label class="flex items-center gap-2 font-bold cursor-pointer"><input id="edg-copy-inc-designs" type="checkbox" checked class="accent-teal-700 w-4 h-4" /><span>🎨 ডিজাইন (চেকবক্স) ও ২টি রেট</span></label>
                 <label class="flex items-center gap-2 font-bold cursor-pointer"><input id="edg-copy-inc-dd" type="checkbox" checked class="accent-teal-700 w-4 h-4" /><span>🔽 ডিজাইন ড্রপডাউন গ্রুপসমূহ (ট্যাগ টিকসহ)</span></label>
                 <label class="flex items-center gap-2 font-bold cursor-pointer"><input id="edg-copy-inc-fields" type="checkbox" class="accent-teal-700 w-4 h-4" /><span>📏 মাপের ঘরসমূহ (Fields)</span></label>
@@ -2092,7 +2348,7 @@
       const w = document.getElementById('edg-dd-wrap'); if (!w) return;
       const d = document.createElement('div');
       d.className = 'edg-dd-row bg-white p-3 rounded-xl border border-emerald-200 space-y-2';
-      d.innerHTML = `<div class="flex flex-wrap sm:flex-nowrap items-end gap-1.5"><div class="flex-1 min-w-[140px]"><label class="block text-[9px] font-extrabold text-slate-600 mb-0.5">গ্রুপের নাম</label><input type="text" placeholder="যেমন: বোতাম" class="edg-dd-title w-full px-2.5 py-1.5 rounded-lg border font-bold" /></div><div class="w-20"><label class="block text-[9px] font-extrabold text-emerald-700 text-center mb-0.5">কাস্টমার +</label><input type="number" min="0" value="0" class="edg-dd-cust w-full px-2 py-1.5 rounded-lg border border-emerald-300 font-bold text-center" /></div><div class="w-20"><label class="block text-[9px] font-extrabold text-amber-800 text-center mb-0.5">কারিগর +</label><input type="number" min="0" value="0" class="edg-dd-kar w-full px-2 py-1.5 rounded-lg border border-amber-400 font-bold text-center" /></div><button type="button" onclick="this.closest('.edg-dd-row').remove()" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold cursor-pointer">✕</button></div><label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-[10px] font-extrabold text-amber-950 cursor-pointer"><input type="checkbox" class="edg-dd-tag accent-amber-600 w-3.5 h-3.5" /><span>🏷️ কারিগর কপির ট্যাগে যুক্ত করুন</span></label><div class="space-y-1.5 pt-1 border-t border-slate-100"><div class="edg-dd-opts-list space-y-1.5"><div class="edg-dd-opt-row flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="text" value="" placeholder="অপশনের নাম" class="edg-dd-opt-name flex-1 min-w-[120px] px-2 py-1 rounded border bg-white font-bold" /><input type="number" min="0" value="0" placeholder="কাস্টমার +" class="edg-dd-opt-cust w-20 px-2 py-1 rounded border border-emerald-300 bg-white font-bold text-center" /><input type="number" min="0" value="0" placeholder="কারিগর +" class="edg-dd-opt-kar w-20 px-2 py-1 rounded border border-amber-400 bg-white font-bold text-center" /><button type="button" onclick="this.closest('.edg-dd-opt-row').remove()" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold cursor-pointer">✕</button></div></div><button type="button" onclick="addEdgCustomDdOptionRow(this)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-[11px] font-extrabold cursor-pointer">+ অপশন যোগ করুন</button></div>`;
+      d.innerHTML = `<div class="flex flex-wrap sm:flex-nowrap items-end gap-1.5"><div class="flex-1 min-w-[140px]"><label class="block text-[9px] font-extrabold text-slate-600 mb-0.5">গ্রুপের নাম</label><input type="text" placeholder="যেমন: বোতাম" class="edg-dd-title w-full px-2.5 py-1.5 rounded-lg border font-bold" /></div><div class="w-20"><label class="block text-[9px] font-extrabold text-emerald-700 text-center mb-0.5">কাস্টমার +</label><input type="number" min="0" value="0" class="edg-dd-cust w-full px-2 py-1.5 rounded-lg border border-emerald-300 font-bold text-center" /></div><div class="w-20"><label class="block text-[9px] font-extrabold text-amber-800 text-center mb-0.5">কারিগর +</label><input type="number" min="0" value="0" class="edg-dd-kar w-full px-2 py-1.5 rounded-lg border border-amber-400 font-bold text-center" /></div><button type="button" onclick="this.closest('.edg-dd-row').remove()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[11px] whitespace-nowrap cursor-pointer" title="পুরো ড্রপডাউন গ্রুপটি মুছে ফেলুন">🗑️ গ্রুপ ডিলিট</button></div><label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-[10px] font-extrabold text-amber-950 cursor-pointer"><input type="checkbox" class="edg-dd-tag accent-amber-600 w-3.5 h-3.5" /><span>🏷️ কারিগর কপির ট্যাগে যুক্ত করুন</span></label><div class="space-y-1.5 pt-1 border-t border-slate-100"><div class="edg-dd-opts-list space-y-1.5"><div class="edg-dd-opt-row flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="text" value="" placeholder="অপশনের নাম" class="edg-dd-opt-name flex-1 min-w-[120px] px-2 py-1 rounded border bg-white font-bold" /><input type="number" min="0" value="0" placeholder="কাস্টমার +" class="edg-dd-opt-cust w-20 px-2 py-1 rounded border border-emerald-300 bg-white font-bold text-center" /><input type="number" min="0" value="0" placeholder="কারিগর +" class="edg-dd-opt-kar w-20 px-2 py-1 rounded border border-amber-400 bg-white font-bold text-center" /><button type="button" onclick="this.closest('.edg-dd-opt-row').remove()" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold cursor-pointer">✕</button></div></div><button type="button" onclick="addEdgCustomDdOptionRow(this)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-amber-300 text-[11px] font-extrabold cursor-pointer">+ অপশন যোগ করুন</button></div>`;
       w.appendChild(d);
     }
 
@@ -2100,15 +2356,20 @@
       if (!requireMasterGuard('ডিজাইন কপি')) return;
       const targetIds = Array.from(document.querySelectorAll('.edg-copy-tgt-chk:checked')).map((c) => c.value);
       if (targetIds.length === 0) { showToast('অন্তত একটি আইটেমে টিক দিন!', 'warn'); return; }
+      const incRates = Boolean(document.getElementById('edg-copy-inc-rates')?.checked);
       const incDesigns = Boolean(document.getElementById('edg-copy-inc-designs')?.checked);
       const incDd = Boolean(document.getElementById('edg-copy-inc-dd')?.checked);
       const incFields = Boolean(document.getElementById('edg-copy-inc-fields')?.checked);
-      if (!incDesigns && !incDd && !incFields) { showToast('কী কী কপি করবেন তাতে টিক দিন!', 'warn'); return; }
+      if (!incRates && !incDesigns && !incDd && !incFields) { showToast('কী কী কপি করবেন তাতে টিক দিন!', 'warn'); return; }
+      const livePrice = Number(document.getElementById('edg-price')?.value || 0);
+      const liveKfee = Number(document.getElementById('edg-kfee')?.value || 0);
+      const liveCfee = Number(document.getElementById('edg-cfee')?.value || 30);
       const liveData = readEdgFormData();
       let copiedCount = 0;
       targetIds.forEach((tId) => {
         const t = state.garments.find((g) => g.id === tId);
         if (!t) return;
+        if (incRates) { t.price = livePrice; t.karigorFee = liveKfee; t.completeFee = liveCfee; }
         if (incDesigns) { t.designs = JSON.parse(JSON.stringify(liveData.designs)); t.designRates = JSON.parse(JSON.stringify(liveData.designRates)); }
         if (incDd) { t.customDropdowns = JSON.parse(JSON.stringify(liveData.customDropdowns)); }
         if (incFields && liveData.fields.length > 0) { t.fields = [...liveData.fields]; }
@@ -2445,15 +2706,49 @@
     }
 
     // ==========================================
-    // 10C. SETTINGS (WITH FULL MEMO SETTINGS & MANUAL ORDER START SERIAL)
+    // 10C. SETTINGS (WITH FULL MEMO SETTINGS, MANUAL ORDER START SERIAL & DEFAULT DELIVERY DAYS)
     // ==========================================
     function openAddSmartAdminModal(defaultRole = 'MANAGER') { if (!requireMasterGuard('নতুন অ্যাডমিন যোগ')) return; openModal(`<div class="px-5 py-4 border-b royal-gradient text-white flex justify-between items-center"><h3 class="text-sm font-extrabold text-amber-300">+ নতুন অ্যাডমিন অ্যাকাউন্ট</h3><button type="button" onclick="closeModal()" class="text-white cursor-pointer">✕</button></div><form onsubmit="submitAddSmartAdmin(event)" class="p-5 space-y-3 text-xs"><select id="adm-new-role" class="w-full px-3 py-2 rounded-xl border font-bold"><option value="MASTER" ${defaultRole==='MASTER'?'selected':''}>মাস্টার অ্যাডমিন</option><option value="MANAGER" ${defaultRole==='MANAGER'?'selected':''}>ম্যানেজার অ্যাডমিন</option><option value="KARIGOR" ${defaultRole==='KARIGOR'?'selected':''}>কারিগর অ্যাডমিন</option><option value="FINISHING" ${defaultRole==='FINISHING'?'selected':''}>ফিনিশিং ম্যান অ্যাডমিন</option></select><input id="adm-new-name" type="text" required placeholder="নাম *" class="w-full px-3 py-2 rounded-xl border font-bold" /><input id="adm-new-phone" type="tel" required placeholder="মোবাইল নম্বর *" class="w-full px-3 py-2 rounded-xl border font-bold" /><input id="adm-new-pin" type="text" required placeholder="পাসওয়ার্ড / পিন *" class="w-full px-3 py-2 rounded-xl border border-amber-400 font-extrabold" /><div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">বাতিল</button><button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 text-white font-extrabold cursor-pointer">✓ সেভ</button></div></form>`, 'max-w-md'); }
     function submitAddSmartAdmin(e) { e.preventDefault(); if (!requireMasterGuard('নতুন অ্যাডমিন')) return; const r = document.getElementById('adm-new-role').value, obj = { id: 'ADM-' + Date.now(), name: document.getElementById('adm-new-name').value.trim(), phone: document.getElementById('adm-new-phone').value.trim(), pin: document.getElementById('adm-new-pin').value.trim() }; if (r === 'MASTER') state.auth.masterAdmins.push(obj); else if (r === 'MANAGER') state.auth.managerAdmins.push(obj); else if (r === 'FINISHING') state.auth.finishingAdmins.push(obj); else state.auth.karigorAdmins.push(obj); persistState(); closeModal(); showToast('যুক্ত হয়েছে!', 'success'); renderApp(); }
+    function openEditSmartAdminModal(role, id) {
+      if (!requireMasterGuard('অ্যাডমিন এডিট')) return;
+      const poolKey = role === 'MASTER' ? 'masterAdmins' : role === 'MANAGER' ? 'managerAdmins' : role === 'FINISHING' ? 'finishingAdmins' : 'karigorAdmins';
+      const acc = (state.auth[poolKey] || []).find((x) => x.id === id); if (!acc) return;
+      const roleLabel = role === 'MASTER' ? 'মাস্টার অ্যাডমিন' : role === 'MANAGER' ? 'ম্যানেজার অ্যাডমিন' : role === 'FINISHING' ? 'ফিনিশিং ম্যান' : 'কারিগর অ্যাডমিন';
+      openModal(`
+        <div class="px-5 py-4 border-b royal-gradient text-white flex justify-between items-center">
+          <div><h3 class="text-sm font-extrabold text-amber-300">✏️ অ্যাডমিন এডিট করুন</h3><p class="text-[11px] text-emerald-200">${roleLabel}</p></div>
+          <button type="button" onclick="closeModal()" class="text-white cursor-pointer">✕</button>
+        </div>
+        <form onsubmit="submitEditSmartAdmin(event, '${role}', '${id}')" class="p-5 space-y-3 text-xs">
+          <div><label class="block font-bold mb-1">নাম *</label><input id="adm-ed-name" type="text" required value="${escapeHtmlAttr(acc.name || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
+          <div><label class="block font-bold mb-1">মোবাইল নম্বর *</label><input id="adm-ed-phone" type="tel" required value="${escapeHtmlAttr(acc.phone || '')}" class="w-full px-3 py-2 rounded-xl border border-emerald-400 font-extrabold" /></div>
+          <div><label class="block font-bold mb-1">পাসওয়ার্ড / পিন *</label><input id="adm-ed-pin" type="text" required value="${escapeHtmlAttr(acc.pin || '')}" class="w-full px-3 py-2 rounded-xl border-2 border-amber-400 font-extrabold text-center tracking-widest" /></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">বাতিল</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold cursor-pointer">✓ আপডেট করুন</button>
+          </div>
+        </form>
+      `, 'max-w-sm');
+    }
+    function submitEditSmartAdmin(e, role, id) {
+      e.preventDefault(); if (!requireMasterGuard('অ্যাডমিন আপডেট')) return;
+      const poolKey = role === 'MASTER' ? 'masterAdmins' : role === 'MANAGER' ? 'managerAdmins' : role === 'FINISHING' ? 'finishingAdmins' : 'karigorAdmins';
+      const acc = (state.auth[poolKey] || []).find((x) => x.id === id); if (!acc) return;
+      acc.name = (document.getElementById('adm-ed-name')?.value || '').trim() || acc.name;
+      acc.phone = (document.getElementById('adm-ed-phone')?.value || '').trim();
+      acc.pin = (document.getElementById('adm-ed-pin')?.value || '').trim();
+      persistState(); closeModal(); showToast('✓ অ্যাডমিন তথ্য আপডেট হয়েছে!', 'success'); renderApp();
+    }
     function saveAdminRolesSetup(e) { e.preventDefault(); if (!requireMasterGuard('আপডেট')) return; ['masterAdmins','managerAdmins','karigorAdmins','finishingAdmins'].forEach((k,ki)=>{ const pf=['ma','mgr','krga','fna'][ki]; (state.auth[k]||[]).forEach((a,i)=>{ a.name=document.getElementById(`${pf}-name-${i}`)?.value.trim()||a.name; a.phone=document.getElementById(`${pf}-phone-${i}`)?.value.trim()||''; a.pin=document.getElementById(`${pf}-pin-${i}`)?.value.trim()||''; }); }); persistState(); showToast('✓ সেভ হয়েছে!', 'success'); renderApp(); }
     function deleteSmartAdminAccount(r, id) { if (!requireMasterGuard('ডিলিট')) return; if (r === 'MASTER') state.auth.masterAdmins = state.auth.masterAdmins.filter((x) => x.id !== id); else if (r === 'MANAGER') state.auth.managerAdmins = state.auth.managerAdmins.filter((x) => x.id !== id); else if (r === 'FINISHING') state.auth.finishingAdmins = state.auth.finishingAdmins.filter((x) => x.id !== id); else state.auth.karigorAdmins = state.auth.karigorAdmins.filter((x) => x.id !== id); persistState(); renderApp(); }
     function handleFileToHiddenInput(e, id) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const el = document.getElementById(id); if (el) el.value = r.result; showToast('ছবি লোড হয়েছে!', 'success'); }; r.readAsDataURL(f); }
     function handleMemoBannerUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('set-shop-memo-banner-data').value = r.result; document.getElementById('set-memo-banner-preview').innerHTML = `<img src="${r.result}" class="w-full max-h-28 object-contain rounded-lg" />`; }; r.readAsDataURL(f); }
     function clearMemoBannerImage() { document.getElementById('set-shop-memo-banner-data').value = ''; document.getElementById('set-memo-banner-preview').innerHTML = `<div class="text-[11px] text-slate-400 font-bold py-2 text-center">কোনো কাস্টম হেডার ছবি নেই</div>`; }
+    function setQuickDefaultDeliveryDays(days) {
+      const inp = document.getElementById('ms-default-delivery-days');
+      if (inp) inp.value = days;
+    }
     function saveShopSettingsForm(e) {
       e.preventDefault();
       state.shop.nameBn = document.getElementById('set-shop-bn').value.trim();
@@ -2462,9 +2757,11 @@
       state.shop.memoNotice = document.getElementById('set-shop-notice').value;
       state.shop.logoImage = document.getElementById('set-shop-logo-data').value;
       state.shop.memoBannerImage = document.getElementById('set-shop-memo-banner-data').value;
-      const startVal = parseInt(toEnNum(document.getElementById('ms-order-start')?.value || '1001'), 10);
+      const startVal = parseInt(toEnNum(document.getElementById('ms-order-start')?.value || '5656'), 10);
+      const delivDaysVal = parseInt(toEnNum(document.getElementById('ms-default-delivery-days')?.value || '7'), 10);
       state.memoSettings = {
-        orderStartSerial: (!isNaN(startVal) && startVal > 0) ? startVal : 1001,
+        orderStartSerial: (!isNaN(startVal) && startVal > 0) ? startVal : 5656,
+        defaultDeliveryDays: (!isNaN(delivDaysVal) && delivDaysVal >= 0) ? delivDaysVal : 7,
         showLogo: Boolean(document.getElementById('ms-show-logo')?.checked),
         showHeaderBanner: Boolean(document.getElementById('ms-show-banner')?.checked),
         hidePrintHeader: Boolean(document.getElementById('ms-hide-header')?.checked),
@@ -2482,8 +2779,11 @@
         karPrintWithCustomer: Boolean(document.getElementById('ms-kar-with-cust')?.checked),
         thankYouText: (document.getElementById('ms-thank-you')?.value || '').trim() || '★★ Thank you, please come again ★★'
       };
+      if (!editingOrderId) {
+        state.orderForm.deliveryDate = getDefaultDeliveryDateIso(state.orderForm.orderDate);
+      }
       persistState();
-      showToast('✓ দোকান ও মেমো সেটিংস সফলভাবে সেভ হয়েছে!', 'success');
+      showToast('✓ দোকান, মেমো ও ডিফল্ট ডেলিভারি দিন সেভ হয়েছে!', 'success');
       renderApp();
     }
     function saveWhatsAppApiSettings(e) { e.preventDefault(); state.whatsappApi = { enabled: Boolean(document.getElementById('wa-api-enabled').checked), apiUrl: document.getElementById('wa-api-url').value.trim(), instanceId: document.getElementById('wa-api-inst').value.trim(), token: document.getElementById('wa-api-token').value.trim() }; persistState(); showToast('✓ WhatsApp সেটিংস সেভ হয়েছে!', 'success'); }
@@ -2512,18 +2812,116 @@
 
     function renderSettings() {
       const masters = state.auth?.masterAdmins || [], managers = state.auth?.managerAdmins || [], karigorAdmins = state.auth?.karigorAdmins || [], finishingAdmins = state.auth?.finishingAdmins || [];
-      const perms = state.rolePermissions || DEFAULT_PERMISSIONS, curSub = isMasterAdmin() ? activeSettingsSubTab : 'ADMIN', waCfg = state.whatsappApi || {}, smsCfg = state.smsApi || {};
+      const perms = state.rolePermissions || DEFAULT_PERMISSIONS, waCfg = state.whatsappApi || {}, smsCfg = state.smsApi || {};
+      const curSub = isMasterAdmin() ? (activeSettingsSubTab || 'HUB') : 'ADMIN';
       const ms = { ...DEFAULT_MEMO_SETTINGS, ...(state.memoSettings || {}) };
       const permItems = [{key:'newOrder',label:'➕ নতুন অর্ডার নিতে ও এডিট করতে পারবে'},{key:'viewOrders',label:'📋 অর্ডার তালিকা দেখতে পারবে'},{key:'cuttingDone',label:'✂️ কাটিং ডান দিতে পারবে'},{key:'sewingDone',label:'🪡 সুইং ডান দিতে পারবে'},{key:'completeDone',label:'✨ কমপ্লিট ডান দিতে পারবে'},{key:'delivery',label:'📦 ডেলিভারি দিতে পারবে'},{key:'customers',label:'👥 কাস্টমার খাতা ও বকেয়া আদায়'},{key:'expenses',label:'💸 দৈনিক খরচ এন্ট্রি'}];
-      const serialRows = [...masters.map((x)=>({...x,role:'MASTER',badge:'মাস্টার'})),...managers.map((x)=>({...x,role:'MANAGER',badge:'ম্যানেজার'})),...karigorAdmins.map((x)=>({...x,role:'KARIGOR',badge:'কারিগর'})),...finishingAdmins.map((x)=>({...x,role:'FINISHING',badge:'ফিনিশিং'}))];
+      const serialRows = [...masters.map((x)=>({...x,role:'MASTER',badge:'মাস্টার',cls:'bg-emerald-100 text-emerald-900'})),...managers.map((x)=>({...x,role:'MANAGER',badge:'ম্যানেজার',cls:'bg-blue-100 text-blue-900'})),...karigorAdmins.map((x)=>({...x,role:'KARIGOR',badge:'কারিগর',cls:'bg-amber-100 text-amber-900'})),...finishingAdmins.map((x)=>({...x,role:'FINISHING',badge:'ফিনিশিং',cls:'bg-purple-100 text-purple-900'}))];
+
+      if (curSub === 'HUB' && isMasterAdmin()) {
+        return `
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">⚙️ সেটিংস ও সিস্টেম সেন্টার</h2>
+                <p class="text-xs text-slate-500">যে অপশনটি প্রয়োজন শুধু সেটিতে ক্লিক করুন—অপ্রয়োজনীয় ফর্ম এখানে খোলা রাখা হয়নি</p>
+              </div>
+              <button type="button" onclick="logoutCurrentUser()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer">🚪 লগআউট</button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-slate-600 px-1">🗂️ সেটআপ ও ইনভেন্টরি (মাঝে মাঝে প্রয়োজন হয়)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+                <button type="button" onclick="navigateToTab('tailor-items')" class="bg-white hover:bg-emerald-50 rounded-2xl p-4 border border-slate-200 hover:border-emerald-400 text-center flex flex-col items-center gap-2 shadow-2xs transition cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-emerald-50 flex items-center justify-center text-2xl">✂️</div>
+                  <div class="font-extrabold text-slate-900">টেইলার্স আইটেম</div>
+                </button>
+                <button type="button" onclick="navigateToTab('fabrics')" class="bg-white hover:bg-blue-50 rounded-2xl p-4 border border-slate-200 hover:border-blue-400 text-center flex flex-col items-center gap-2 shadow-2xs transition cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center text-2xl">🧵</div>
+                  <div class="font-extrabold text-slate-900">গজ কাপড় (Fabrics)</div>
+                </button>
+                <button type="button" onclick="navigateToTab('products')" class="bg-white hover:bg-amber-50 rounded-2xl p-4 border border-slate-200 hover:border-amber-400 text-center flex flex-col items-center gap-2 shadow-2xs transition cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl">🧢</div>
+                  <div class="font-extrabold text-slate-900">প্রোডাক্ট (Ready)</div>
+                </button>
+                <button type="button" onclick="navigateToTab('suppliers')" class="bg-white hover:bg-slate-50 rounded-2xl p-4 border border-slate-200 hover:border-slate-400 text-center flex flex-col items-center gap-2 shadow-2xs transition cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl">🚚</div>
+                  <div class="font-extrabold text-slate-900">ক্রয় ও সাপ্লায়ার</div>
+                </button>
+                <button type="button" onclick="navigateToTab('stock-ledger')" class="bg-white hover:bg-purple-50 rounded-2xl p-4 border border-slate-200 hover:border-purple-400 text-center flex flex-col items-center gap-2 shadow-2xs transition cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-purple-50 flex items-center justify-center text-2xl">📦</div>
+                  <div class="font-extrabold text-slate-900">সম্পূর্ণ স্টক হিসাব</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="text-xs font-extrabold text-slate-600 px-1">🔐 সিস্টেম ও কন্ট্রোল</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <button type="button" onclick="activeSettingsSubTab='ADMIN'; renderApp();" class="bg-white hover:bg-emerald-50 rounded-2xl p-4 border border-slate-200 hover:border-emerald-400 text-left flex items-center gap-3 shadow-2xs transition cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-emerald-50 flex items-center justify-center text-2xl shrink-0">🔐</div>
+                  <div><div class="font-extrabold text-sm text-slate-900">অ্যাডমিন ও লগইন</div><div class="text-[11px] text-slate-500">মোট ${toBnNum(serialRows.length)} জন অ্যাকাউন্ট</div></div>
+                </button>
+                <button type="button" onclick="activeSettingsSubTab='PERMISSIONS'; renderApp();" class="bg-white hover:bg-blue-50 rounded-2xl p-4 border border-slate-200 hover:border-blue-400 text-left flex items-center gap-3 shadow-2xs transition cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center text-2xl shrink-0">🛡️</div>
+                  <div><div class="font-extrabold text-sm text-slate-900">অ্যাক্সেস ও পারমিশন</div><div class="text-[11px] text-slate-500">কে কী করতে পারবে</div></div>
+                </button>
+                <button type="button" onclick="activeSettingsSubTab='SHOP'; renderApp();" class="bg-white hover:bg-amber-50 rounded-2xl p-4 border border-slate-200 hover:border-amber-400 text-left flex items-center gap-3 shadow-2xs transition cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl shrink-0">🧾</div>
+                  <div><div class="font-extrabold text-sm text-slate-900">দোকান, লোগো ও মেমো</div><div class="text-[11px] text-slate-500">সিরিয়াল, ডেলিভারি দিন ও প্রিন্ট</div></div>
+                </button>
+                <button type="button" onclick="activeSettingsSubTab='BACKUP'; renderApp();" class="bg-white hover:bg-indigo-50 rounded-2xl p-4 border border-slate-200 hover:border-indigo-400 text-left flex items-center gap-3 shadow-2xs transition cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-indigo-50 flex items-center justify-center text-2xl shrink-0">💾</div>
+                  <div><div class="font-extrabold text-sm text-slate-900">ব্যাকআপ, WA ও SMS</div><div class="text-[11px] text-slate-500">অটো SMS ও ডাটা ব্যাকআপ</div></div>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const backToHubBar = isMasterAdmin() ? `
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="activeSettingsSubTab='HUB'; renderApp();" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-extrabold text-emerald-900 shadow-2xs cursor-pointer">← সেটিংস সেন্টারে ফিরুন</button>
+        </div>
+      ` : '';
+
       return `
         <div class="space-y-4">
-          <div class="bg-white rounded-2xl p-3 border shadow-2xs flex flex-wrap gap-2 text-xs">
-            <button type="button" onclick="activeSettingsSubTab='ADMIN'; renderApp();" class="px-4 py-2 rounded-xl font-extrabold cursor-pointer ${curSub==='ADMIN'?'royal-gradient text-amber-300':'bg-slate-100'}">🔐 ১. অ্যাডমিন ও লগইন</button>
-            ${isMasterAdmin()?`<button type="button" onclick="activeSettingsSubTab='PERMISSIONS'; renderApp();" class="px-4 py-2 rounded-xl font-extrabold cursor-pointer ${curSub==='PERMISSIONS'?'royal-gradient text-amber-300':'bg-slate-100'}">🛡️ ২. অ্যাক্সেস ও পারমিশন</button><button type="button" onclick="activeSettingsSubTab='SHOP'; renderApp();" class="px-4 py-2 rounded-xl font-extrabold cursor-pointer ${curSub==='SHOP'?'royal-gradient text-amber-300':'bg-slate-100'}">🧾 ৩. দোকান, লোগো ও মেমো সেটিংস</button><button type="button" onclick="activeSettingsSubTab='BACKUP'; renderApp();" class="px-4 py-2 rounded-xl font-extrabold cursor-pointer ${curSub==='BACKUP'?'royal-gradient text-amber-300':'bg-slate-100'}">💾 ৪. ব্যাকআপ, WhatsApp ও SMS</button>`:''}
-          </div>
+          ${backToHubBar}
           ${curSub==='PERMISSIONS'&&isMasterAdmin()?`<div class="bg-white rounded-2xl p-5 border space-y-3 text-xs"><h3 class="text-base font-extrabold">🛡️ রোল ভিত্তিক অ্যাক্সেস ও পারমিশন কন্ট্রোল</h3><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-50 border-b font-extrabold"><th class="p-3">কাজের বিবরণ</th><th class="p-3 text-center text-blue-800">ম্যানেজার</th><th class="p-3 text-center text-emerald-800">কারিগর</th><th class="p-3 text-center text-purple-800">ফিনিশিং ম্যান</th></tr></thead><tbody class="divide-y">${permItems.map((pm)=>`<tr><td class="p-3 font-bold">${pm.label}</td><td class="p-3 text-center"><input type="checkbox" ${perms.MANAGER?.[pm.key]?'checked':''} onchange="toggleRolePermission('MANAGER','${pm.key}',this.checked)" class="w-4 h-4 accent-blue-700 cursor-pointer" /></td><td class="p-3 text-center"><input type="checkbox" ${perms.KARIGOR?.[pm.key]?'checked':''} onchange="toggleRolePermission('KARIGOR','${pm.key}',this.checked)" class="w-4 h-4 accent-emerald-700 cursor-pointer" /></td><td class="p-3 text-center"><input type="checkbox" ${perms.FINISHING?.[pm.key]?'checked':''} onchange="toggleRolePermission('FINISHING','${pm.key}',this.checked)" class="w-4 h-4 accent-purple-700 cursor-pointer" /></td></tr>`).join('')}</tbody></table></div>`:''}
-          ${curSub==='ADMIN'?`<div class="bg-white rounded-2xl p-5 border space-y-4 text-xs"><div class="flex justify-between items-center"><h3 class="text-base font-extrabold">অ্যাডমিন তালিকা</h3><div class="flex gap-2">${isMasterAdmin()?`<button type="button" onclick="openAddSmartAdminModal('MANAGER')" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 text-amber-300 font-extrabold cursor-pointer">+ নতুন অ্যাডমিন</button>`:''}<button type="button" onclick="logoutCurrentUser()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">🚪 লগআউট</button></div></div><div class="divide-y border rounded-xl overflow-hidden">${serialRows.map((it,i)=>`<div class="px-4 py-3 flex justify-between items-center hover:bg-slate-50"><div class="cursor-pointer" onclick="activateRoleWithRemember('${it.role}','${it.id}','${it.name}')"><b>${toBnNum(i+1)}. ${it.name}</b> — ${it.badge} <div class="text-[10px] text-slate-500">${it.phone||'-'}</div></div>${isMasterAdmin()?`<button type="button" onclick="deleteSmartAdminAccount('${it.role}','${it.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold cursor-pointer">✕</button>`:''}</div>`).join('')}</div>${isMasterAdmin()?`<form onsubmit="saveAdminRolesSetup(event)" class="space-y-3 pt-2 border-t">${[['masterAdmins','ma','মাস্টার'],['managerAdmins','mgr','ম্যানেজার'],['karigorAdmins','krga','কারিগর'],['finishingAdmins','fna','ফিনিশিং ম্যান']].map(([k,pf,lbl])=>`<div class="p-3 rounded-xl bg-slate-50 border space-y-2"><div class="font-extrabold">${lbl}</div>${(state.auth[k]||[]).length===0?`<div class="text-slate-400">কোনো ${lbl} নেই</div>`:(state.auth[k]||[]).map((a,idx)=>`<div class="flex flex-wrap gap-1.5"><input id="${pf}-name-${idx}" type="text" value="${a.name}" class="flex-1 px-2.5 py-1.5 rounded border font-bold" /><input id="${pf}-phone-${idx}" type="tel" value="${a.phone||''}" class="w-28 px-2 py-1.5 rounded border font-bold" /><input id="${pf}-pin-${idx}" type="text" value="${a.pin||''}" class="w-24 px-2 py-1.5 rounded border font-extrabold text-center" /></div>`).join('')}</div>`).join('')}<button type="submit" class="px-5 py-2 rounded-xl bg-emerald-800 text-amber-300 font-extrabold cursor-pointer">✓ সেভ করুন</button></form>`:''}</div>`:''}
+          ${curSub==='ADMIN'?`
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3 text-xs">
+              <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">🔐 অ্যাডমিন তালিকা (${toBnNum(serialRows.length)} জন)</h3>
+                  <p class="text-[11px] text-slate-500">যে কারো নাম, মোবাইল বা পিন পরিবর্তন করতে <b>✏️ এডিট</b> বাটনে চাপ দিন</p>
+                </div>
+                <div class="flex gap-2">
+                  ${isMasterAdmin()?`<button type="button" onclick="openAddSmartAdminModal('MANAGER')" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-amber-300 font-extrabold cursor-pointer">+ নতুন অ্যাডমিন</button>`:''}
+                </div>
+              </div>
+              <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+                ${serialRows.map((it,i)=>`
+                  <div class="px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-slate-50">
+                    <div class="min-w-0 cursor-pointer" onclick="activateRoleWithRemember('${it.role}','${it.id}','${escapeHtmlAttr(it.name)}')">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-extrabold text-slate-900">${toBnNum(i+1)}. ${it.name}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${it.cls}">${it.badge}</span>
+                      </div>
+                      <div class="text-[11px] font-bold text-slate-500 mt-0.5">📞 ${it.phone || '-'}</div>
+                    </div>
+                    ${isMasterAdmin()?`
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="openEditSmartAdminModal('${it.role}','${it.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold cursor-pointer">✏️ এডিট</button>
+                        <button type="button" onclick="deleteSmartAdminAccount('${it.role}','${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer" title="ডিলিট">🗑️</button>
+                      </div>
+                    `:''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `:''}
           ${curSub==='SHOP'&&isMasterAdmin()?`
             <div class="bg-white rounded-2xl p-5 border text-xs">
               <form onsubmit="saveShopSettingsForm(event)" class="space-y-4">
@@ -2531,6 +2929,18 @@
                   <div class="font-extrabold text-sm text-amber-950">🔢 অর্ডার / মেমো শুরুর সিরিয়াল নম্বর (ম্যানুয়াল)</div>
                   <p class="text-[11px] text-amber-900">আপনার চলমান মেমো নম্বরটি এখানে লিখে সেভ করুন। পরবর্তী নতুন অর্ডার এই সংখ্যা থেকেই শুরু হবে (আগের অর্ডারের চেয়ে ছোট দিলে ডুপ্লিকেট হবে না)।</p>
                   <input id="ms-order-start" type="number" min="1" value="${ms.orderStartSerial}" required class="w-full sm:w-56 px-3.5 py-2.5 rounded-xl border-2 border-amber-500 bg-white text-lg font-extrabold text-slate-900 outline-none" />
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 space-y-2.5">
+                  <div class="font-extrabold text-sm text-emerald-950">📅 ডিফল্ট ডেলিভারি দিন (কয়দিন পর ডেলিভারি হবে)</div>
+                  <p class="text-[11px] text-emerald-900">এখানে যে কয়দিন লিখে সেভ করবেন (যেমন ৭, ১০, ১২, ১৫), নতুন অর্ডার নেওয়া বা ক্লোন করার সময় সেই অনুযায়ী ডেলিভারি তারিখ অটো বসে যাবে।</p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input id="ms-default-delivery-days" type="number" min="0" max="365" value="${ms.defaultDeliveryDays ?? 7}" required class="w-28 px-3.5 py-2 rounded-xl border-2 border-emerald-500 bg-white text-lg font-extrabold text-slate-900 text-center outline-none" />
+                    <span class="font-extrabold text-emerald-950">দিন পর</span>
+                    <div class="flex flex-wrap gap-1.5 ml-0 sm:ml-2">
+                      ${[7, 10, 12, 15].map((d) => `<button type="button" onclick="setQuickDefaultDeliveryDays(${d})" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-400 text-emerald-900 font-extrabold cursor-pointer">${toBnNum(d)} দিন</button>`).join('')}
+                    </div>
+                  </div>
                 </div>
 
                 <div class="p-4 rounded-2xl bg-slate-50 border space-y-3">
